@@ -64,6 +64,7 @@ nav:
     - 'LunaScope': 'download/index.md'
     - 'lunaR': 'download/lunar.md'
     - 'Source': 'download/source.md'
+    - 'DuckDB': 'download/duckdb.md'
     - 'Data': 'download/data.md'
 
  - Tutorial:

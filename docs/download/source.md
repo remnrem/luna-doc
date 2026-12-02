@@ -188,6 +188,13 @@ is in your path, such as `/usr/local/bin/`, so that you can
 subsequently run luna by typing `luna` in any folder.
 
 
+## DuckDB
+
+From version 1.9, Luna writes DuckDB results databases by default. To
+compile with DuckDB support, run `python3 scripts/download_duckdb.py` in
+the `luna-base` folder before `make`; see the [DuckDB](duckdb.md) page
+for details and alternatives.
+
 ## LightGBM
 
 To use the [`POPS`](../ref/pops.md) and other commands, you need to
