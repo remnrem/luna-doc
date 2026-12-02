@@ -115,6 +115,12 @@ Luna uses the following band definitions:
 - `BETA` (15-30 Hz) 
 - `GAMMA` (30+ Hz).  
 
+Band intervals include the lower bound but exclude the upper bound
+(_lower_ &le; _f_ &lt; _upper_), so adjacent bands do not overlap: e.g. a
+bin at exactly 4 Hz contributes to `THETA` but not `DELTA`.  Band power
+is the sum of PSD values over all bins meeting this criterion,
+multiplied by the bin width.
+
 !!! hint
     These can be modified by setting [special variables](../luna/args.md#spectral-power-bands) either via the
     command-line or in a [parameter file](../luna/args.md#parameter-files).

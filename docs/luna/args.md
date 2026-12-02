@@ -2546,6 +2546,13 @@ via a [parameter file](#parameter-files):
 | `gamma` | Gamma power band (default 30-50 Hz) |
 | `total` | Total power band, denominator for relative power (default 0.5-50 Hz) |
 
+Band intervals are half-open: each band includes its lower bound but
+excludes its upper bound (i.e. _lower_ &le; _f_ &lt; _upper_).  Adjacent
+bands therefore do not overlap: e.g. a frequency bin at exactly 1 Hz
+is counted in `delta` but not `slow`, and a bin at exactly 4 Hz is
+counted in `theta` but not `delta`.  The same rule applies to
+user-defined bands.
+
 For example, to change the definition of sigma power to 11 to 15 Hz (instead of 12 to 15 Hz):
 
 ```
