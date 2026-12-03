@@ -133,6 +133,7 @@ nav:
 
  - Vignettes:
     - 'Index' : 'vignettes/index.md'
+    - 'DuckDB and Parquet' : 'vignettes/duckdb.md'
     - 'INSERT alignment' : 'vignettes/insert.md'
     - 'Using Luna at scale' : 'vignettes/scale.md'
     - 'Windows users' : 'vignettes/windows.md'

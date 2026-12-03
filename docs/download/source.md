@@ -190,10 +190,11 @@ subsequently run luna by typing `luna` in any folder.
 
 ## DuckDB
 
-From version 1.9, Luna writes DuckDB results databases by default. To
-compile with DuckDB support, run `python3 scripts/download_duckdb.py` in
-the `luna-base` folder before `make`; see the [DuckDB](duckdb.md) page
-for details and alternatives.
+Luna 1.9 writes DuckDB results by default when built with DuckDB support.
+Before running `make` in the `luna-base` checkout, run
+`python3 scripts/download_duckdb.py`. It compiles a baseline SDK on x86-64
+and downloads a prebuilt SDK on ARM64. See [DuckDB support](duckdb.md)
+for prerequisites and the opt-in upstream x86-64 download.
 
 ## LightGBM
 

@@ -5,73 +5,66 @@ From version 1.9, Luna writes its results databases (`luna -o`) in
 `destrat` reads them. Older SQLite results databases can still be read,
 and SQLite output is still available with `--sqlite`.
 
-!!! hint "Do I need this page?"
-    Only if you compile `luna-base` from source. The pre-compiled
-    [binaries](exec.md), the [lunapi](../lunapi/index.md) Python
-    wheels and therefore [lunaR](lunar.md) already include DuckDB:
-    there is nothing extra to install.
+!!! hint "If you install a binary or wheel"
+    Luna 1.9 [binaries](exec.md) and [lunapi 1.9 wheels](../lunapi/index.md)
+    include DuckDB. When [lunaR](lunar.md) uses a lunapi 1.9 wheel, no
+    separate DuckDB SDK is needed.
 
-When compiling from source, DuckDB is an optional dependency, much like
-[LightGBM](source.md#lightgbm). Luna links a _static_ DuckDB library,
-so the resulting `luna` and `destrat` executables do not need DuckDB
-installed at run time. There are two ways to obtain that library (a
-"DuckDB SDK"):
+DuckDB is an optional dependency when compiling Luna from source. Luna
+links it statically, so the resulting executables carry the library with
+them. Both installation routes use DuckDB 2.0.1, pinned to an exact
+upstream commit, with core functions, JSON and Parquet.
 
-| Route | What it does | Time | Needs |
-|---|---|---|---|
-| __Download__ (`scripts/download_duckdb.py`) | fetches DuckDB's official pre-built static libraries | ~1 minute | Python 3, `curl`, a C/C++ compiler |
-| __Build from source__ (`scripts/ci/build_duckdb.py`) | compiles DuckDB itself, as Luna's own release builds do | 10--30 minutes | as above, plus `git`, `cmake` (and optionally `ninja`) |
+## Install the SDK for your processor
 
-Both produce the same DuckDB version (2.0.1, pinned to an exact upstream
-commit), with the same built-in extensions (core functions, JSON and
-Parquet). Most people should use the download.
+Run these commands in your `luna-base` checkout for version 1.9:
 
-## Option 1) Download (recommended)
-
-From the `luna-base` folder:
-
-```
+```sh
 python3 scripts/download_duckdb.py
 make -j4
 ```
 
-The script downloads DuckDB's official static libraries for your
-platform, verifies them against pinned SHA-256 checksums, and assembles
-them into a `duckdb-sdk/` folder in the _current directory_. It then
-compiles and runs a small test program (a JSON query and a Parquet
-round trip) before declaring the SDK ready. Nothing is installed under
-your home directory or in system folders. The downloaded archives are
-cached in `.duckdb-downloads/`, so running the script again does not
-download them again.
+The installer chooses how to obtain the SDK based on your platform:
 
-When a `duckdb-sdk/` folder is present, `make` finds it and enables
-DuckDB automatically: no extra arguments are needed. (You may still need
-`FFTW=...` and other options, as described on the
-[source](source.md) page.)
+| Platform | Default | Tools needed |
+|---|---|---|
+| x86-64 Linux (glibc or musl), Intel macOS, Windows MSYS2 UCRT64 | Downloads the pinned source and compiles for baseline x86-64 | Python 3, Git, CMake, Make, and a C/C++ compiler |
+| ARM64 Linux or Apple Silicon macOS | Downloads and assembles the SHA-256-verified upstream ARM64 archives | Python 3, curl, and native C/C++ build tools |
 
-Supported platforms are macOS (Intel and Apple Silicon), Linux (x86-64
-and ARM64, glibc or musl) and Windows x86-64 under MSYS2 UCRT64.
+On Linux and macOS, `uname -m` shows the running architecture. Intel and
+AMD 64-bit hosts use the x86-64 route. Apple Silicon and Linux
+`aarch64` hosts use the ARM64 route. The installer can compile with
+`--jobs N` (default 4), so set it to the CPU count allocated to your job
+on a cluster.
 
-Options:
+The installer creates `./duckdb-sdk` and checks the native link plus JSON
+and Parquet queries. It reuses a verified SDK and caches prebuilt archives
+in `.duckdb-downloads/`. For dependencies such as FFTW and LightGBM, see
+[Building Luna from source](source.md).
 
-- `--prefix DIR` puts the SDK somewhere other than `./duckdb-sdk`; you
-  then point `make` to it with `DUCKDB_PATH` (see below)
-- `--cache-dir DIR` keeps the downloaded archives elsewhere
+### Download an upstream x86-64 archive
 
-## Option 2) Build DuckDB from source
+On a compatible host, use `--upstream-prebuilt` to skip the DuckDB source
+build. **The upstream Linux x86-64 libraries require x86-64-v3.** Use the
+default baseline build if CPU support is uncertain. The Intel macOS and
+MSYS2 UCRT64 archives use their upstream platform targets.
 
-The build script compiles DuckDB from its source code, configured the
-same way as for Luna's own releases and the lunapi wheels. You might
-prefer this when:
+```sh
+python3 scripts/download_duckdb.py --upstream-prebuilt --prefix duckdb-sdk-upstream
+make -j4 DUCKDB=1 DUCKDB_PATH=duckdb-sdk-upstream
+```
 
-- the official pre-built library will not link or run on your system,
-  e.g. an older Linux distribution whose C/C++ runtime is too old for
-  DuckDB's pre-built binaries
-- you want a build identical to Luna's released binaries: for example,
-  the source build uses the system memory allocator (it leaves out
-  [jemalloc](https://duckdb.org/docs/current/internals/jemalloc)),
-  whereas DuckDB's pre-built Linux libraries include it
-- you want full control over the compiler and flags used
+Use a separate prefix to keep both SDKs. The installer reuses the
+installation only when it matches the requested source or archive.
+Use `--cache-dir DIR` to store downloaded archives elsewhere.
+
+## Build DuckDB from source with a reusable build directory
+
+Use `scripts/ci/build_duckdb.py` to keep the DuckDB checkout and compiled
+objects for future builds, or to build on ARM64 with your local toolchain.
+The script uses the same CPU defaults as Luna's release builds. A local
+build can help when an upstream archive requires a newer C/C++ runtime
+than your system provides.
 
 The script needs three locations:
 
@@ -90,7 +83,7 @@ python3 scripts/ci/build_duckdb.py \
   --prefix duckdb-sdk-src \
   --jobs 4
 
-make -j4 DUCKDB=1 DUCKDB_PATH=$PWD/duckdb-sdk-src
+make -j4 DUCKDB=1 DUCKDB_PATH=duckdb-sdk-src
 ```
 
 Notes:
@@ -119,8 +112,8 @@ Notes:
 Whenever an SDK is found, `destrat` reads both formats, and the build
 also makes `destrat-sqlite`, the previous SQLite-only reader.
 
-To check that DuckDB was enabled, look for `-DHAS_DUCKDB` on the compile
-line for `main.cpp` in the `make` output. Then try a small run:
+Run `./luna -v` and check that it reports a DuckDB version. Then try a
+small run with your sample list:
 
 ```
 ./luna s.lst 1 -o out.db -s DESC
@@ -171,9 +164,13 @@ such limit (and is generally where analyses should be run anyway).
 
 ## CPU and system requirements
 
-Luna's own code and the source-built DuckDB use no special CPU
-instruction sets (no AVX or similar), so they run on older x86-64 and
-ARM64 processors. The pre-built Linux binaries and lunapi wheels need
-glibc 2.28 or newer (e.g. RHEL/Rocky/Alma 8+, Debian 10+, Ubuntu 20.04+).
-On older systems, compile Luna yourself, using the source-built DuckDB
-(option 2) if the downloaded one does not work.
+The CPU target and the minimum operating-system version are separate
+requirements. The default x86-64 SDK uses baseline instructions. Intel
+macOS source builds default to a macOS 10.15 deployment target. On
+ARM64, the upstream defaults target Apple M1 on macOS and Armv8-A on
+Linux.
+
+Luna's portable Linux binaries and lunapi Linux wheels target glibc
+2.28 or newer. If the upstream archive requires a newer runtime than
+your system has, build the SDK and Luna locally using the system's
+supported toolchain.

@@ -1290,7 +1290,7 @@ _A project-level wrapper for the POPS stager_
 
 The default locations of `lp.resources.POPS_PATH` and
 `lp.resources.POPS_LIB` are set to be appropriate for the
-remnrem/lunapi docker image,
+remnrem/luna docker image,
 i.e. `/build/nsrr/common/resources/pops/`.  If you are running `lunapi` outside of
 the Docker context, you will need to edit these prior to running `pops()`, e.g.:
 ```
@@ -1324,7 +1324,7 @@ _A project-level wrapper for the SUN2019 biological age model_
 ```
 
 `resources.MODEL_PATH` is set to `/build/luna-models/` (suitable for
-the `remnrem/lunapi` Docker image). If `path` is `None`, then it is
+the `remnrem/luna` Docker image). If `path` is `None`, then it is
 set to `resources.MODEL_PATH` instead (i.e. this is the default).
 
 For consistency across different lunapi commands, future releases will
@@ -2313,7 +2313,7 @@ sample-list).
 
 The default locations of `lp.resources.POPS_PATH` and
 `lp.resources.POPS_LIB` are set to be appropriate for the
-remnrem/lunapi docker image,
+remnrem/luna docker image,
 i.e. `/build/nsrr/common/resources/pops/`.  If you are running `lunapi` outside of
 the Docker context, you will need to edit these prior to running `pops()`, e.g.:
 ```
@@ -2351,7 +2351,7 @@ single individual rather than all individuals in the `proj`
 sample-list).
 
 `resources.MODEL_PATH` is set to `/build/luna-models/` (suitable for
-the `remnrem/lunapi` Docker image). If `path` is `None`, then it is
+the `remnrem/luna` Docker image). If `path` is `None`, then it is
 set to `resources.MODEL_PATH` instead (i.e. this is the default).
 
 Channels (`cen`) can be specified as either Python lists as well as

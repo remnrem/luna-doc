@@ -29,6 +29,8 @@ to [NSRR](../nsrr.md) and other data.
 
 - [Working with compressed EDFs](edfz.md)
 
+- [Luna and DuckDB](duckdb.md)
+
 - [EEG polarity issues in the NSRR](nsrr-polarity.md)
 
 - [UMAP clustering of NSRR data](nsrr-umap.md)

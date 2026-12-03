@@ -1,12 +1,101 @@
 
 # Updates, additions and fixes
 
-Current stable version: __v1.8.0__ (main [downloads](download/index.md) page)
+Current stable version: __v1.9.0__ (main [downloads](download/index.md) page)
 
 
-## v1.8.0
+## v1.9.0 (02-December-2026)
 
-The current stable release aligns `luna-base`, `luna-api` (`lunapi`),
+_Major additions_
+
+- Luna builds with DuckDB support now write DuckDB results by default
+  with `-o`. This gives __substantially__ improved performance for reading
+  Luna output databases, as shown [here](vignettes/duckdb.md).
+  Use `--sqlite` to write SQLite results. The
+  DuckDB-enabled `destrat` reads both formats. See [DuckDB
+  support](download/duckdb.md). The DuckDB SDK uses baseline x86-64
+  for source builds on Intel and AMD.  Linux users with x86-64-v3
+  support can opt into the upstream prebuilt archive. See the [SDK
+  installation
+  options](download/duckdb.md#install-the-sdk-for-your-processor).
+
+- [`destrat`](luna/destrat.md#destrat) can query multiple result files,
+  including mixed SQLite and DuckDB inputs. Its DuckDB fast path works
+  directly on typed result tables, and `--parquet FILE` exports wide
+  tables as Parquet. `--threads N` limits parallel query work.
+
+- [lunapi result databases](lunapi/ref.md#projimport_db) use DuckDB by
+  default for persisted output, with `format="sqlite"` available for
+  legacy output. `proj.import_db()` now opens SQLite and DuckDB results
+  lazily, and `proj.table()` loads the requested table on demand. Use
+  `load=True` to load all tables into memory at import time.
+
+- [`lp.destrat()`](lunapi/ref.md#lpdestrat) queries result files without
+  loading them into a project. Its `export_table()` and `to_parquet()`
+  methods export stored tables or query results to Parquet. Use
+  `proj.write_db()` to save in-memory results to a new database.
+
+_Other additions_
+
+- In lunapi, `procn()` supports processing a range of sample-list rows
+  with `n1` and `n2`.
+
+- The full [Docker image](download/docker.md#available-images),
+  `remnrem/luna`, now includes JupyterLab with Python and R. It replaces
+  the separate `remnrem/lunapi` image.
+
+- [`WRITE`](ref/outputs.md#write) accepts `edfz=<root>` to name an
+  indexed EDFZ output explicitly. Named and tagged EDFZ output uses the
+  `.edfz` extension consistently.
+
+- [`FILTER timing`](ref/fir-filters.md#filter) reports per-channel time
+  spent extracting, filtering, and updating signal samples.
+  [`STATS`](ref/summaries.md#stats) uses a faster statistics path, and
+  [`PSD`](ref/power-spectra.md#psd) avoids copying samples when it can
+  work directly on a view.
+
+- The [source build](download/source.md) detects the host platform and
+  provides `make install` with a configurable `PREFIX`. Release builds
+  target glibc 2.28 on portable Linux x86-64, macOS 10.15 on Intel, and
+  macOS 11 on Apple Silicon. Windows command-line builds use MSYS2 UCRT64.
+
+_Fixes_
+
+- [`REFERENCE make=`](ref/manipulations.md#reference) works when Luna
+  adds the default signal selector. An explicit `sig=` still conflicts
+  with `make=`.
+
+- `SEGMENTS` reports `LARGEST` in the baseline table for continuous
+  recordings, matching the output for discontinuous recordings.
+
+- DuckDB-backed tools limit glibc allocator arenas on Linux hosts with
+  a virtual-memory cap, which helps prevent startup failures on HPC
+  login nodes. See [HPC and other systems with a memory limit](download/duckdb.md#hpc-and-other-systems-with-a-memory-limit).
+
+- LunaScope aligns hypnograms and SOAP/POPS hypnodensity plots to the
+  recording timeline when epochs have been masked.
+
+_Changes for existing scripts_
+
+- The old `RMS` command alias was removed. Use
+  [`SIGSTATS rms`](ref/summaries.md#sigstats) for epoch-level RMS.
+
+- Several output factor names changed. Use `ANNN` for verbose
+  `ALIGN-SCAN` events, `DESATM` for Matlab-mode `DESAT` events,
+  `BASISPC` for `HDSTATS-PC` rotation output, and `LWFID` for
+  `--waveforms` event counts. Their previous names were `ANN_N`,
+  `DESAT_M`, `BASIS_PC`, and `LWF_ID`, respectively.
+
+- [`SPANNING`](ref/annotations.md#spanning) emits `ANNOT_OVERLAP`
+  as a Boolean in DuckDB and as `0` or `1` in text output. Update
+  scripts that compare it with `YES` or `NO`.
+
+See [Downloads](download/index.md#quick-links) for binaries, Python
+packages and source checkouts.
+
+## v1.8.0 (29-November-2026)
+
+This release aligned `luna-base`, `luna-api` (`lunapi`),
 LunaScope, _lunaR_, and the `remnrem/luna`, `remnrem/lunapi`, and
 `remnrem/lunalite` Docker images at version 1.8.0. See
 [downloads](download/index.md#quick-links) for pinned and unpinned routes.

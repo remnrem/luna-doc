@@ -5,7 +5,8 @@
 Most [_lunaC_](args.md) commands write results for one or more
 individuals/EDFs to an output database (called `out.db` throughout this
 documentation). This page describes how to extract those results with
-the [destrat](#destrat) command-line tool or [_lunaR_](../ext/R/index.md).
+the [destrat](#destrat) command-line tool, [_lunaR_](../ext/R/index.md),
+or [lunapi](../lunapi/index.md).
 
 !!! info "Why doesn't Luna just write to plain text files?"
     You can instead use [Luna text-tables](#luna-text-tables) or redirect
@@ -26,47 +27,23 @@ write its output to an output database file:
 luna s.lst nsrr01 sig=ECG,EMG -o out.db -s HEADERS 
 ```
 
-This generates an [SQLite](http://sqlite.org) output database called
-`out.db`. Use `destrat` to inspect it and extract text tables, or use
-the [R package `luna`](../ext/R/index.md) to import it with `p$import_db()`.
+With Luna 1.9, this writes a DuckDB database called `out.db` by default.
+Add `--sqlite` after `-o out.db` to write the legacy SQLite format. The
+`destrat` command reads both formats; the older `destrat-sqlite` reader is
+also available for SQLite files. In Python or R, use `import_db()` to
+attach a result database.
 
-To view the contents of this file, run destrat without any other
-options:
+A brief example, first listing the available tables and then extracting
+channel-specific headers:
 
-```
-destrat out.db 
-```
-
-```
-----------------------------------------------------------------------------
-out.db: 1 command(s), 1 individual(s), 11 variable(s), 17 values
-----------------------------------------------------------------------------
-  command #1:	c1	Thu Feb  7 10:19:51 2019	HEADERS	
-----------------------------------------------------------------------------
-distinct strata group(s):
-  commands      : factors       : levels        : variables 
-----------------:---------------:---------------:---------------------------
-  [HEADERS]     : .             : 1 level(s)    : NR NS REC.DUR TOT.DUR.HMS 
-                :               :               : TOT.DUR.SEC
-                :               :               : 
-  [HEADERS]     : CH            : 2 level(s)    : DMAX DMIN PDIM PMAX PMIN 
-                :               :               : SR
-----------------:---------------:---------------:---------------------------
+```bash
+destrat out.db
+destrat out.db +HEADERS -r CH
 ```
 
-
-Here we see when the file was generated and some information about the
-number of individuals, commands and variables stored within. We
-also see two distinct _strata_ groups:
- 
- - a _default_ (or sometimes referred to here as a _baseline_) group,
-   meaning that there are no stratifying factors
-
-- a second group defined by the factor `CH`, which has two levels
-  (i.e. corresponding to the two channels specified, `ECG` and `EMG`)
-
-In each case, the variables defined for each strata group are listed
-on each row.
+The first command lists commands and available strata. A `+COMMAND` selects
+results from a command, while `-r` or `-c` selects the factor set and output
+layout.
 
 A strata group corresponds to a table, where each row of that table
 corresponds to one unique combination of levels for the factor(s) in
@@ -99,8 +76,6 @@ clarity.
 | `-r` _factor(s)_ | `-r CH` | Select strata group defined by `CH` and organize by rows |
 | `-c` _factor(s)_ | `-c CH` | Select strata group defined by `CH` and organize by columns |
 | `-x` | `-x` | Display information about the database, rather than extracting data |
-| `-l` | `-l +PSD` | Emit one long-format row per stored value |
-| `-d` | `-d` | Emit the database variable dictionary |
 | `-p` _integer_ | `-p 2` | Restrict numeric output to two decimal places |
 | `-a` _prefix_ | `-a PSG` | Prefix output variable names |
 | `-i` _ID(s)_ | `-i nsrr01` | Restrict output to these individuals |
@@ -378,12 +353,26 @@ used to limit the exported tables, individuals, or variables. Add `-z` to
 write `.txt.gz` files.
 
 Because `-t` determines the row strata itself, it cannot be combined with
-`-r`, `-c`, `-l`, `-x`, or `-d`.
+`-r`, `-c`, or `-x`.
 
-### Long, dictionary, and summary output
+### Parquet output
 
-`-l` writes one tab-delimited row per stored value, with database, ID, command,
-strata, variable, and value columns. `-d` writes the variable dictionary.
+Use `--parquet FILE` to write the selected wide table as a typed Parquet
+file. For example, this exports the epoch-by-frequency-by-channel PSD
+results:
+
+```bash
+destrat out.db +PSD -r F CH E --parquet psd.parquet
+```
+
+The output contains one row per individual and selected factor combination,
+with native column types. You can pass multiple DuckDB or SQLite result files
+to combine their rows in one Parquet file. Parquet output supports wide
+table extraction; it cannot be combined with `-t`, `-z`, or summary options.
+See the [DuckDB vignette](../vignettes/duckdb.md) for a worked example and
+performance comparisons.
+
+### Summary output
 
 The numeric summary options (`--mean`, `--median`, `--sd`, and `--range`)
 aggregate numeric values across individuals; output also includes `N`.
@@ -462,9 +451,10 @@ above; add `-n` to get additional row/column numbering in the output;
 add `-nt` for both.
 
 
-## lunaR
+## R and Python
 
-The R package `luna` 1.8.0 reads output databases directly:
+The R package `lunaR` and Python package `lunapi` can both import output
+databases directly. For example, in R:
 
 ```r
 library(luna)
@@ -474,34 +464,33 @@ p$strata()
 headers <- p$table("HEADERS", "CH")
 ```
 
-Choose the command and strata listed by `p$strata()` to retrieve another
-table. Importing a new database replaces the current project results,
-so save any data frames you need before the next import. See the
-[R reference](../ext/R/ref.md#running-commands-across-a-project).
+Choose a command and stratum listed by `p$strata()` to retrieve a table.
+Importing another database replaces the current project results, so save any
+data frames you need first. See the [R reference](../ext/R/ref.md) and the
+[lunapi guide](../lunapi/index.md).
 
 ## Scaling
 
-There is effectively no formal limit on the size of an output database
-(i.e. SQLite can _in principle_ handle a database file up to 140TB).
-Naturally, very large databases take longer to process, however.  When
-destrat first encounters a database, it generates an index that
-speeds up subsequent queries: the time it takes to generate the index
-is obviously related to how large the database is.  In general, size
-and performance issues will only arise if you are placing output for
-hundreds of individuals in the same output file, or if you have
-commands then generate a _lot_ of output (e.g.  full cross spectra for
-all pairs of channels in an hdEEG study, separately for every epoch).
-Therefore, follow the usual, common-sense principles of prototyping
-analyses on one or two individuals first and see how things scale.  It
-may often be easier (or necessary) to have different output databases
-for different individuals and/or commands, e.g. using the `^` wildcard to generate
-a different database for each ID/EDF in the sample list:
+The main scaling bottleneck in the legacy SQLite workflow was often reading
+and exporting results: `destrat-sqlite` built an index on first access, and
+large table exports could take minutes. The DuckDB reader can list tables
+from the database catalog and read a requested typed table directly. In our
+benchmark, exporting all 15 tables took 11.6 seconds with DuckDB versus 10
+minutes 53 seconds with the legacy SQLite reader; the epoch-level PSD table
+export took 4.7 seconds versus 3 minutes 45 seconds. See the
+[DuckDB vignette](../vignettes/duckdb.md) for details and the full benchmark.
+
+Very large analyses can still produce large result files and extracts. It is
+sensible to prototype on one or two individuals first, then scale up. You can
+also write separate result databases by individual using the `^` wildcard:
+
 ```
 luna s.lst -o out/run1-^.db < cmd.txt
-```  
-Alternatively, in certain circumstances, you may want to forego using an output database entirely
-and use [Luna text-tables](#luna-text-tables) instead.
+```
 
+For large extracts, consider writing a selected table to Parquet as described
+above, or use [Luna text-tables](#luna-text-tables) when a downstream workflow
+needs per-individual text files.
 
 ## Luna text-tables
 

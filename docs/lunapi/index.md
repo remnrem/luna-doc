@@ -118,22 +118,8 @@ Results are written as tab-delimited text to standard output. Use
 [`lp.destrat()`](ref.md#lpdestrat) when the same queries should be performed
 inside Python and returned as pandas dataframes.
 
-For a Docker installation, choose one:
-
-```bash
-# Pinned stable release
-docker pull remnrem/lunapi:1.8.0
-
-# Unpinned: latest image
-docker pull remnrem/lunapi:latest
-```
-
-Use the chosen tag in `docker run` too. See [Docker](../download/docker.md)
-for usage examples. The [lunapi Docker
-image](https://github.com/remnrem/luna-api-notebooks?tab=readme-ov-file#docker-installation)
-also provides a JupyterLab environment (as well as the
-command-line Luna and R-based _lunaR_ tools) in a single package.
-
+The full `remnrem/luna` Docker image includes lunapi, JupyterLab, lunaR
+and the command-line tools. See the [Docker setup](../download/docker.md#available-images).
 
 ## Getting started
 

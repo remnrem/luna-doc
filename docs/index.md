@@ -8,7 +8,7 @@ Originally oriented around command-line scripting
 including the [Python](http://python.org) module
 [_lunapi_](lunapi/index.md) and the [_lunaR_](ext/R/index.md) interface
 for the [R](https://www.r-project.org/) statistical environment. The
-__current stable release is v1.8.0__: see [here](updates.md) for
+__current stable release is v1.9.0__: see [here](updates.md) for
 a list of changes/additions. Please direct any questions to `luna.remnrem@gmail.com`. For
 background on the project itself, see [About](about.md).
 

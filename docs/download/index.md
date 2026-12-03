@@ -1,26 +1,26 @@
 # Downloads
 
-<p align="right"><em>Current stable Luna release: <b>v1.8.0</b></em></p>
+<p align="right"><em>Current stable Luna release: <b>v1.9.0</b></em></p>
 
 
 
 ## Quick links
 
-The current stable release is **1.8.0** for `luna-base`, `luna-api`
-(the `lunapi` Python package), LunaScope, _lunaR_ (the R package `luna`),
-and the three Docker images below. Choose the pinned route to keep this
-release fixed, or the unpinned route to follow updates. Unpinned package
-and binary routes follow releases; unpinned Git routes follow development.
+The current stable Luna release is **1.9.0**. The versioned commands below
+select Luna 1.9 for luna-base, lunapi, and LunaScope. The lunaR and Docker
+entries show their own version pins. Unpinned package and binary routes
+follow releases. Unpinned Git routes follow development.
 
 ### Binaries and packages
 
-| Component | Pinned: 1.8.0 | Unpinned |
+| Component | Pinned | Unpinned |
 | ----- | ----- | ----- |
-| macOS (Intel/x86_64) binaries | [v1.8.0](https://github.com/remnrem/luna-base/releases/download/v1.8.0/mac_luna.tar.gz) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/mac_luna.tar.gz) |
-| macOS (Silicon/ARM64) binaries | [v1.8.0](https://github.com/remnrem/luna-base/releases/download/v1.8.0/macos_arm64_luna.tar.gz) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/macos_arm64_luna.tar.gz) |
-| Windows binaries | [v1.8.0](https://github.com/remnrem/luna-base/releases/download/v1.8.0/win_luna.zip) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/win_luna.zip) |
-| _lunapi_ (`luna-api`) | `python -m pip install lunapi==1.8.0` | `python -m pip install --upgrade lunapi` |
-| LunaScope with _lunapi_ | `python -m pip install lunascope==1.8.0 lunapi==1.8.0` | `python -m pip install --upgrade lunascope lunapi` |
+| Linux (x86-64) binaries | [v1.9.0](https://github.com/remnrem/luna-base/releases/download/v1.9.0/linux_luna.tar.gz) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/linux_luna.tar.gz) |
+| macOS (Intel/x86_64) binaries | [v1.9.0](https://github.com/remnrem/luna-base/releases/download/v1.9.0/mac_luna.tar.gz) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/mac_luna.tar.gz) |
+| macOS (Silicon/ARM64) binaries | [v1.9.0](https://github.com/remnrem/luna-base/releases/download/v1.9.0/macos_arm64_luna.tar.gz) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/macos_arm64_luna.tar.gz) |
+| Windows binaries | [v1.9.0](https://github.com/remnrem/luna-base/releases/download/v1.9.0/win_luna.zip) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/win_luna.zip) |
+| _lunapi_ (`luna-api`) | `python -m pip install lunapi==1.9.0` | `python -m pip install --upgrade lunapi` |
+| LunaScope with _lunapi_ | `python -m pip install lunascope==1.9.0 lunapi==1.9.0` | `python -m pip install --upgrade lunascope lunapi` |
 | R package `luna` | `pak::pak("remnrem/lunaR@v1.8.0")` | `pak::pak("remnrem/lunaR")` |
 
 Install `pak` first with `install.packages("pak")`. The unpinned R route
@@ -34,15 +34,15 @@ Git tags use the `v` prefix. Unpinned clones track each repository's
 default development branch, which may be newer than the stable release.
 Choose one clone command per repository, then follow its build instructions.
 
-| Repository | Pinned: v1.8.0 | Unpinned: development |
+| Repository | Pinned | Unpinned: development |
 | ----- | ----- | ----- |
-| `luna-base` | `git clone --branch v1.8.0 https://github.com/remnrem/luna-base.git` | `git clone https://github.com/remnrem/luna-base.git` |
-| `luna-api` | `git clone --branch v1.8.0 https://github.com/remnrem/luna-api.git` | `git clone https://github.com/remnrem/luna-api.git` |
-| `lunascope` | `git clone --branch v1.8.0 https://github.com/remnrem/lunascope.git` | `git clone https://github.com/remnrem/lunascope.git` |
+| `luna-base` | `git clone --branch v1.9.0 https://github.com/remnrem/luna-base.git` | `git clone https://github.com/remnrem/luna-base.git` |
+| `luna-api` | `git clone --branch v1.9.0 https://github.com/remnrem/luna-api.git` | `git clone https://github.com/remnrem/luna-api.git` |
+| `lunascope` | `git clone --branch v1.9.0 https://github.com/remnrem/lunascope.git` | `git clone https://github.com/remnrem/lunascope.git` |
 | R package `luna` (`lunaR` repository) | `git clone --branch v1.8.0 https://github.com/remnrem/lunaR.git` | `git clone https://github.com/remnrem/lunaR.git` |
 
 The `luna-base` source archive is also available as a
-[pinned v1.8.0 download](https://github.com/remnrem/luna-base/archive/refs/tags/v1.8.0.tar.gz);
+[pinned v1.9.0 download](https://github.com/remnrem/luna-base/archive/refs/tags/v1.9.0.tar.gz);
 the [latest release page](https://github.com/remnrem/luna-base/releases/latest)
 provides the source archive for the latest stable release.
 
@@ -50,10 +50,10 @@ provides the source archive for the latest stable release.
 
 | Image | Pinned: 1.8.0 | Unpinned: latest |
 | ----- | ----- | ----- |
-| Luna + _lunaR_ / RStudio | `docker pull remnrem/luna:1.8.0` | `docker pull remnrem/luna:latest` |
-| + JupyterLab & _lunapi_ | `docker pull remnrem/lunapi:1.8.0` | `docker pull remnrem/lunapi:latest` |
+| Luna, Python and R | `docker pull remnrem/luna:1.8.0` | `docker pull remnrem/luna:latest` |
 | Lightweight command-line Luna | `docker pull remnrem/lunalite:1.8.0` | `docker pull remnrem/lunalite:latest` |
 
+The current full image uses JupyterLab. The pinned 1.8.0 image includes RStudio.
 Use the same tag in `docker run`; pulling `:1.8.0` does not change which
 image an untagged run uses. See [Docker](docker.md) for paired examples.
  
@@ -69,9 +69,9 @@ multiple ways to obtain Luna:
 - install the R package `luna` directly from `remnrem/lunaR` using
   [pak](lunar.md); the R interface requires no compilation
 
-- download [binary executables](exec.md) for _lunaC_ for Mac OS and Windows
+- download [binary executables](exec.md) for _lunaC_ for Linux, macOS and Windows
 
-- install the Python package with `python -m pip install lunapi==1.8.0`
+- install the Python package with `python -m pip install lunapi==1.9.0`
   (pinned) or `python -m pip install --upgrade lunapi` (unpinned)
 
 - or pull a [Docker container](docker.md), which allows any machine
@@ -107,7 +107,7 @@ In an activated Python virtual environment, choose one route:
 
 ```bash
 # Pinned stable release (including the Python engine)
-python -m pip install lunascope==1.8.0 lunapi==1.8.0
+python -m pip install lunascope==1.9.0 lunapi==1.9.0
 
 # Unpinned: install or upgrade to the latest releases
 python -m pip install --upgrade lunascope lunapi

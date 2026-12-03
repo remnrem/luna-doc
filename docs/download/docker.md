@@ -17,34 +17,32 @@ Web Services EC2](https://aws.amazon.com/ec2/).
     (Community Edition) and then use one or two commands to launch the
     _containerized_ version of Luna (which includes a full Linux
     environment comprising [_lunaC_](../luna/args.md),
-    [_lunaR_](../ext/R/index.md), the [tutorial data](../tut/tut1.md) as
-    well as [R](https://www.r-project.org/) or
-    [RStudio](https://www.rstudio.com/).  For those interested in
+    [_lunaR_](../ext/R/index.md), the [tutorial data](../tut/tut1.md),
+    and JupyterLab with Python and R.  For those interested in
     learning more about Docker, [this
     tutorial](https://docker-curriculum.com) is a good place to start.
 
 ## Available images
 
-We currently support three main Docker images:
+- `remnrem/luna` includes JupyterLab with Python and R, lunapi, lunaR,
+  the Luna command-line tools, and the tutorial data.
+- `remnrem/lunalite` contains the command-line tools in a lightweight
+  Alpine image.
 
- - `remnrem/lunalite` : just the command-line executables (`luna`,
-   `destrat` and `behead`) in a lightweight container
+The separate `remnrem/lunapi` image has been retired from the current build.
+Use `remnrem/luna` for JupyterLab and lunapi:
 
- - `remnrem/luna` : Luna, _lunaR_ and RStudio along with the tutorial
-   data
+```bash
+docker pull remnrem/luna:latest
+docker run --rm -p 8888:8888 -v /path/to/data:/data remnrem/luna:latest
+```
 
- - `remnrem/lunapi` : Luna, _lunaR_ as well as the Python-based
-   _lunapi_ wrapper for Luna, including a JupyterLab notebook
-   environment, [as described here](https://github.com/remnrem/luna-api-notebooks?tab=readme-ov-file#lunapi-a-python-interface-for-luna)
-
+Open `http://127.0.0.1:8888/lab?token=luna` to start a notebook.
 
 ## Choosing a version
 
-The current stable release of all three images is **1.8.0**. Choose
-`remnrem/luna:1.8.0`, `remnrem/lunapi:1.8.0`, or
-`remnrem/lunalite:1.8.0` to pin that release. Use the corresponding
-`:latest` tag for the unpinned route. Omitting a tag also means `:latest`.
-Choose one command from each paired example below.
+Use the `:latest` tag for current images. The `:1.8.0` tag selects the
+previous release, whose full image uses RStudio.
 
 Pull the chosen image before running it; for the unpinned route, repeat
 `docker pull IMAGE:latest` when you want updates. `docker run` can reuse
@@ -110,7 +108,7 @@ docker run --rm -it remnrem/luna:latest /bin/bash
 
 (Alternatively, swap in `remnrem/lunalite` for the lightweight version.)
 
-The `remnrem/luna` Docker image contains luna pre-installed within a
+The historical `remnrem/luna:1.8.0` image contains Luna pre-installed within a
 Linux environment.  It also includes R with [lunaR](../ext/R/index.md)
 pre-installed: both base R and [RStudio](http://www.rstudio.com), as
 described [below](#luna-and-rstudio).
@@ -265,16 +263,10 @@ i$desc()
 
 ## Luna and RStudio
 
-As well as the basic container `remnrem/luna`, we also have generated
-an image that bundles RStudio with a pre-installed version of _lunaC_
-and _lunaR_.  To obtain this:
+The pinned 1.8.0 image includes RStudio with Luna and lunaR.
 
-```
-# Pinned stable release
-docker run  -e PASSWORD=abc123 -p 8787:8787 remnrem/luna:1.8.0
-
-# Unpinned: latest image
-docker run  -e PASSWORD=abc123 -p 8787:8787 remnrem/luna:latest
+```bash
+docker run -e PASSWORD=abc123 -p 8787:8787 remnrem/luna:1.8.0
 ```
 
 If this command is successful, then after it downloads and installs, you will be able 
@@ -307,11 +299,8 @@ same as for the standard Luna image.
 
 ## _luna.docker_
 
-The older `luna.docker` wrapper targets historical container images.
-For current installations, use the direct `docker pull` and `docker run`
-commands in [Choosing a version](#choosing-a-version) and
-[Luna and RStudio](#luna-and-rstudio). These provide both pinned 1.8.0
-and unpinned routes.
+The wrapper in the luna-docker repository launches the current JupyterLab image.
+Run `luna.docker /path/to/data` to mount a data folder and start JupyterLab.
 
 Mount your local data with `-v` as shown in the
 [Windows examples](#windows-machines) and the
@@ -350,9 +339,6 @@ folder on the host to `/data/` in the container, type:
 ```
 # Pinned stable release
 docker run --rm -e PASSWORD=abc123 -p 8787:8787 -v D:/luna:/data remnrem/luna:1.8.0
-
-# Unpinned: latest image
-docker run --rm -e PASSWORD=abc123 -p 8787:8787 -v D:/luna:/data remnrem/luna:latest
 ```
 
 and then open your web-browser at `http://localhost:8787` and enter

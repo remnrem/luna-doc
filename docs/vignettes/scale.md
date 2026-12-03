@@ -15,37 +15,19 @@ The main topics are:
 
 ## `-o` versus `-t`
 
-Luna has two main output modes for larger analyses:
-
- - [`-o`](../luna/args.md#output-databases): write output to a SQLite database
-
- - [`-t`](../luna/destrat.md#text-tables): write output as one rectangular text file per table, per individual
-
-In general:
-
- - use `-o` when the output is modest in size and you want convenient downstream extraction with [`destrat`](../luna/destrat.md)
-
- - use `-t` when commands produce very large output and you would rather write flat files directly
-
-For example, this is often convenient with command output that is
-already reasonably compact:
+For most analyses, write a [DuckDB result database](../luna/args.md#output-databases)
+with `-o`. This is the default database format in DuckDB-enabled Luna
+1.9 builds and works well for large tables such as epoch-level spectra.
 
 ```bash
 luna s.lst -o out.db < cmd.txt
 ```
 
-whereas this may be preferable for larger outputs:
-
-```bash
-luna s.lst -t tout < cmd.txt
-```
-
-One practical rule is:
-
- - for summary-style output, `-o` is usually simpler
-
- - for very large outputs, especially when each job writes many large tables, `-t` is often safer and faster
-
+Use [`-t`](../luna/destrat.md#luna-text-tables) if a downstream
+workflow needs one rectangular text file per table and individual.
+When starting from a database, `destrat` can export selected tables
+as TSV or Parquet. See the [DuckDB and Parquet benchmark](duckdb.md)
+for the effect on file size and extraction time.
 
 ## A note on multiple jobs
 

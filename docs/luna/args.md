@@ -241,9 +241,10 @@ Primary options:
 | Option | Description |
 |--------|----------|
 | `-s`   | Directly specify Luna commands after `-s`, rather than reading them from a command file; if specified, this option must come last |
-| `-o`   | Write all output to an [output](#output-databases) database; if it already exists, it will be overwritten |
+| `-o`   | Write results to an [output database](#output-databases), replacing an existing file. Defaults to DuckDB in DuckDB-enabled builds |
+| `--sqlite` | Select SQLite output with `-o` or when creating a new database with `-a` |
 | `-a`   | Similar to `-o` except appends to an existing output database rather than overwriting it |
-| `-t`   | Write all output as [text tables](#text-tables) rather than to a database |
+| `-t`   | Write results as per-individual [text tables](#text-tables) |
 | `@<file>` | Read (special) variables from a parameter file, e.g. `@param.txt` |
 | _N_ | Read only observation _N_ (_nth_ row) from the sample list |
 | _N_ _M_ | Read only observations _N_ to _M_ from the sample list |
@@ -2774,10 +2775,9 @@ first variables, e.g. `NR` and `NS` do not have any stratifying
 factors (`.` in columns 3 and 4) as these are general properties of
 the entire EDF, and so only occur once.
 
-This format is primarily used for debugging or in some other very
-focused cases.  Although it is relatively easy to parse, in general
-you'll want to use Luna's [text-tables](#text-tables) or [output databases](#output-databases),
-described next.
+This format is mainly useful for debugging. For most analyses, use
+an [output database](#output-databases). Use [text tables](#text-tables)
+when your workflow expects per-individual TSV files.
 
 ### Text-tables 
 
@@ -2827,57 +2827,37 @@ Alternatively, to set _all_ output files to not be compressed, set
 `compressed` to false (`N` or `0`).
 
 !!! warning "Known issues"
-    Please see [this page](destrat.md#text-tables) for some current known issues with the initial implementation of the `-t` flag.
+    Please see [this page](destrat.md#luna-text-tables) for some current known issues with the initial implementation of the `-t` flag.
 
 ### Output databases
 
-This is the primary mode of output for most Luna commands.
-Here we run the same command as in the [previous section](#default-text-output)
-but instead using an [output database](destrat.md) to collect the
-output, with `-o`:
+For most analyses, including large epoch-level outputs, write results
+to a DuckDB database. Starting with Luna 1.9, `-o` selects DuckDB in
+builds with [DuckDB support](../download/duckdb.md).
 
 ```
-luna s.lst nsrr01 sig=ECG,EMG -o out.db -s HEADERS 
+luna s.lst nsrr01 sig=ECG,EMG -o out.db -s HEADERS
 ```
 
-This generates a file `out.db` (actually an
-[SQLite](http://sqlite.org) database) which is not designed to be
-directly displayed in the terminal via a text-editor or spreadsheet.
-Rather, it is an intermediate form, from which various text-files can
-be extracted in a variety of formats.  See [this page](destrat.md) for
-information on how to work with output databases, using either
-[destrat](destrat.md) or [_lunaR_](destrat.md#lunar).
+`-o` overwrites an existing database. Use `-a` to append, keeping the
+format of an existing database. To write a new SQLite database, use
+`-o out.db --sqlite`. The DuckDB-enabled [`destrat`](destrat.md) reads
+both formats.
 
-By default, Luna will overwrite an existing database; use `-a` instead
-of `-o` to _append_ to an existing database.
+DuckDB stores typed result tables in one file. Use `destrat` to inspect
+the available tables, extract a selection as TSV, or export a large table
+as Parquet with `--parquet`. The [Python package](../lunapi/ref.md#projimport_db)
+and [R package](../ext/R/ref.md#running-commands-across-a-project) can
+also read result databases. For parallel jobs, write [one database
+per job](../vignettes/scale.md#a-note-on-multiple-jobs) and extract across
+them with `destrat`.
 
-!!! info "Which should I use: text-tables or data-bases?"  
-    Advantages
-    of the database output format is that all information (potentially from multiple people) is contained
-    in a single place, and can be queried with `destrat`.  Databases
-    can also be loaded directly into R, using
-    [`p$import_db()`](../ext/R/ref.md#running-commands-across-a-project). _Disadvantages_ are 1) for very large
-    projects or output files, performance can suffer, and 2) to export
-    into other software (other than R via _lunaR_), you first need to
-    extract the information as an intermediate text file.  Text-table
-    mode (`-t`) effectively is the same as dumping (via `destrat`) all
-    possible tables from a given database; for certain types of large
-    output files, this can be advantageous.  The _disadvantage_ of
-    text-table mode is that results are not automatically compiled
-    across individuals: if your project contains 100 individuals,
-    you'll have 100 separate subfolders, each with the same text-table
-    files.  The R package `luna` provides the helper
-    [`lp$read_text_table()`](../ext/R/ref.md#text-output) that can help by automatically compiling output across
-    different individuals/subfolders.  
+Use Luna's [`-t` option](#text-tables) when you need rectangular text
+files organized by individual. Use `destrat -t` when you want all
+tables exported from a database and combined across individuals.
+The [DuckDB and Parquet vignette](../vignettes/duckdb.md) compares
+these formats on a 301-recording analysis.
 
-    In general, use text-table mode
-    to improve performance and avoid duplicating information for
-    commands that generate very large output files (e.g. `PSD
-    epoch-spectrum` for EDFs with many channels; typically, one is
-    less interested in combining this type of output across different
-    individuals in any case).  See the [tutorials](../tut/tut1.md) 
-    for examples of using both formats.
- 
 ### Caches
 
 [Caches](../ref/freezes.md#cache) are an advanced, internal feature, to be used to share
