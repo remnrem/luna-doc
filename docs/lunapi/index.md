@@ -10,12 +10,12 @@ many of the fundamental concepts described [here](../luna/args.md) apply here to
 ## Installation 
 
 The current stable release of _lunapi_ (the `luna-api` repository) is
-**1.8.0**, matching `luna-base`, LunaScope, and _lunaR_. On macOS, Linux
+**1.9.0**, matching `luna-base`, LunaScope, and _lunaR_. On macOS, Linux
 or Windows, choose one installation route:
 
 ```bash
 # Pinned stable release
-python -m pip install lunapi==1.8.0
+python -m pip install lunapi==1.9.0
 
 # Unpinned: install or upgrade to the latest release
 python -m pip install --upgrade lunapi
@@ -38,7 +38,7 @@ Then install _lunapi_ inside the environment:
 ```
 python -m pip install --upgrade pip
 # Choose one:
-python -m pip install lunapi==1.8.0          # pinned
+python -m pip install lunapi==1.9.0          # pinned
 python -m pip install --upgrade lunapi      # unpinned
 ```
 

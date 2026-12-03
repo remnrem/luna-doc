@@ -1,6 +1,6 @@
 # R worked example
 
-This example uses the **1.8.0** project/instance API to inspect tutorial
+This example uses the **1.9.0** project/instance API to inspect tutorial
 data, analyze N2 EEG, extract signals, and collect results across a
 sample list. See [installation](../../download/lunar.md) if you have not
 yet installed the R package `luna`.

@@ -1,7 +1,7 @@
 # Source code
 
 The C/C++ build instructions on this page are for `luna-base`. The R
-package `luna` 1.8.0 uses lunapi through reticulate and needs no compilation;
+package `luna` 1.9.0 uses lunapi through reticulate and needs no compilation;
 see [R installation](lunar.md).
 
 ## Preliminaries
@@ -122,13 +122,13 @@ Choose one source route from the
 
 ```bash
 # Pinned stable release
-git clone --branch v1.8.0 https://github.com/remnrem/luna-base.git
+git clone --branch v1.9.0 https://github.com/remnrem/luna-base.git
 
 # Unpinned: current development branch
 git clone https://github.com/remnrem/luna-base.git
 ```
 
-The current stable release is **1.8.0**. An unpinned clone may contain
+The current stable release is **1.9.0**. An unpinned clone may contain
 unreleased changes. The compilation instructions below apply to the
 checkout you selected.
 

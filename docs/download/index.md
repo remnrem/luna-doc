@@ -21,7 +21,7 @@ follow releases. Unpinned Git routes follow development.
 | Windows binaries | [v1.9.0](https://github.com/remnrem/luna-base/releases/download/v1.9.0/win_luna.zip) | [Latest](https://github.com/remnrem/luna-base/releases/latest/download/win_luna.zip) |
 | _lunapi_ (`luna-api`) | `python -m pip install lunapi==1.9.0` | `python -m pip install --upgrade lunapi` |
 | LunaScope with _lunapi_ | `python -m pip install lunascope==1.9.0 lunapi==1.9.0` | `python -m pip install --upgrade lunascope lunapi` |
-| R package `luna` | `pak::pak("remnrem/lunaR@v1.8.0")` | `pak::pak("remnrem/lunaR")` |
+| R package `luna` | `pak::pak("remnrem/lunaR@v1.9.0")` | `pak::pak("remnrem/lunaR")` |
 
 Install `pak` first with `install.packages("pak")`. The unpinned R route
 tracks the development branch. See [R installation](lunar.md) for
@@ -39,7 +39,7 @@ Choose one clone command per repository, then follow its build instructions.
 | `luna-base` | `git clone --branch v1.9.0 https://github.com/remnrem/luna-base.git` | `git clone https://github.com/remnrem/luna-base.git` |
 | `luna-api` | `git clone --branch v1.9.0 https://github.com/remnrem/luna-api.git` | `git clone https://github.com/remnrem/luna-api.git` |
 | `lunascope` | `git clone --branch v1.9.0 https://github.com/remnrem/lunascope.git` | `git clone https://github.com/remnrem/lunascope.git` |
-| R package `luna` (`lunaR` repository) | `git clone --branch v1.8.0 https://github.com/remnrem/lunaR.git` | `git clone https://github.com/remnrem/lunaR.git` |
+| R package `luna` (`lunaR` repository) | `git clone --branch v1.9.0 https://github.com/remnrem/lunaR.git` | `git clone https://github.com/remnrem/lunaR.git` |
 
 The `luna-base` source archive is also available as a
 [pinned v1.9.0 download](https://github.com/remnrem/luna-base/archive/refs/tags/v1.9.0.tar.gz);
@@ -98,7 +98,7 @@ multiple ways to obtain Luna:
 
 ## R package `luna`
 
-See [lunaR installation](lunar.md) for pinned 1.8.0 and unpinned routes,
+See [lunaR installation](lunar.md) for pinned 1.9.0 and unpinned routes,
 automatic Python setup, and installation from a local source checkout.
 
 ## LunaScope

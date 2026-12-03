@@ -1,7 +1,7 @@
 # /R/epeat
 
 This tutorial repeats the analyses from [Quick start](tut1.md),
-[Take two](tut2.md), and [Deeper dive](tut3.md) using the **`luna` 1.8.0
+[Take two](tut2.md), and [Deeper dive](tut3.md) using the **`luna` 1.9.0
 R package**. It uses the same Luna commands, with projects and recording
 instances in R:
 
@@ -12,7 +12,7 @@ p <- lp$proj()
 
 If you have not installed the package, follow the
 [R installation notes](../download/lunar.md). The latest GitHub route is
-`pak::pak("remnrem/lunaR")`; use `pak::pak("remnrem/lunaR@v1.8.0")` for
+`pak::pak("remnrem/lunaR")`; use `pak::pak("remnrem/lunaR@v1.9.0")` for
 the fixed R release. Those notes also explain how to pin lunapi or
 select an existing Python environment before loading Luna. Docker is
 optional.

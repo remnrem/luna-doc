@@ -1,6 +1,6 @@
 # lunaR installation
 
-The R package **`luna` 1.8.0** uses
+The R package **`luna` 1.9.0** uses
 [lunapi](../lunapi/index.md) through reticulate and follows its
 project/instance API. Install it from
 [`remnrem/lunaR`](https://github.com/remnrem/lunaR), then load it with
@@ -29,7 +29,7 @@ If `luna_config()` shows `status : ok`, you are ready to use Luna.
 It also shows the Python path and versions in use. If setup fails, see
 [Fixing a missing or outdated lunapi](#fixing-a-missing-or-outdated-lunapi).
 
-This installs the current GitHub version. For a fixed 1.8.0 installation,
+This installs the current GitHub version. For a fixed 1.9.0 installation,
 see [Specifying particular versions](#specifying-particular-versions).
 
 Supported platforms are macOS Intel and Apple Silicon, Linux x86_64
@@ -138,10 +138,10 @@ the error. For the example `~/.venv` environment, choose one:
 
 ```bash
 # Fixed version
-~/.venv/bin/python -m pip install lunapi==1.8.0
+~/.venv/bin/python -m pip install lunapi==1.9.0
 
 # Latest compatible version
-~/.venv/bin/python -m pip install --upgrade 'lunapi>=1.8.0,<2'
+~/.venv/bin/python -m pip install --upgrade 'lunapi>=1.9.0,<2'
 ```
 
 Then restart R and check again with `luna_config()`.
@@ -157,7 +157,7 @@ Choose one command in a terminal:
 
 ```bash
 # Fixed release
-git clone --branch v1.8.0 https://github.com/remnrem/lunaR.git
+git clone --branch v1.9.0 https://github.com/remnrem/lunaR.git
 
 # Current development version
 git clone https://github.com/remnrem/lunaR.git
@@ -175,24 +175,24 @@ current R working directory. Then follow the startup steps above.
 
 ## Specifying particular versions
 
-!!! info "Install version 1.8.0"
+!!! info "Install version 1.9.0"
     To install the R package at a fixed version:
 
     ```r
-    pak::pak("remnrem/lunaR@v1.8.0")
+    pak::pak("remnrem/lunaR@v1.9.0")
     ```
 
-    To also use lunapi 1.8.0 with automatic Python setup, restart R and run:
+    To also use lunapi 1.9.0 with automatic Python setup, restart R and run:
 
     ```r
-    reticulate::py_require("lunapi==1.8.0")
+    reticulate::py_require("lunapi==1.9.0")
     library(luna)
     p <- lp$proj()
     luna_config()
     ```
 
     If you selected your own Python environment, use the fixed-version
-    pip command above to install lunapi 1.8.0 there instead.
+    pip command above to install lunapi 1.9.0 there instead.
 
 ## Upgrading from the old R interface
 

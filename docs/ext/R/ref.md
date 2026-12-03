@@ -1,6 +1,6 @@
 # R interface reference
 
-This reference describes **`luna` 1.8.0** from
+This reference describes **`luna` 1.9.0** from
 [`remnrem/lunaR`](https://github.com/remnrem/lunaR). Start with
 [installation](../../download/lunar.md) and the [worked example](example.md).
 For the commands inside `eval()` and `proc()`, use the
@@ -675,9 +675,9 @@ For automated sleep staging, you can also run the shared
 
 The old `l*` functions are replaced by methods on `lp`, a project, or an
 instance. The table below is a translation guide for older examples;
-those functions are not exported by 1.8.0.
+those functions are not exported by 1.9.0.
 
-| Old call | 1.8.0 replacement |
+| Old call | 1.9.0 replacement |
 | --- | --- |
 | <span id="lsl"></span>`sl <- lsl("s.lst")` | `p$sample_list("s.lst")` |
 | <span id="lattach"></span>`lattach(sl, 2)` | `i <- p$inst(2)` |

@@ -1268,7 +1268,7 @@ HDSTATS has several complementary domains. They answer different questions about
 | **Ambiguity** | How decisive is the staging evidence at a time point? | `H` (entropy), `CONF` (largest posterior), `MG` (gap between the two leading states), and posterior mixing. |
 | **Instability** | How much does staging evidence move from one sample to the next? | `PS`, `PS_LAG`, stable versus unstable summaries, and stage-conditioned values. |
 | **Transitions and bouts** | Where are directional changes, and do they connect settled periods? | `TRANS`, `BOUT_TRANS`, their direction-specific counts and shapes, and aligned `SEC` profiles. |
-| **Soft sleep timing and composition** | When does probabilistic sleep begin/end, and how much posterior mass belongs to each state? | `HD_SOL`, `HD_SPT`, `HD_WASO`, `HD_SME`, `HD_MINS`, `MIX`. |
+| **Soft sleep timing and composition** | When does probabilistic sleep begin/end, and how much posterior mass belongs to each state? | `HD_SOL`, `HD_SPT`, `HD_WASO`, `HD_SME`, `HD_MINS`, `BOUT`, `MIX`. |
 | **Overnight organisation** | How does the posterior stream persist, drift, or redistribute over tens of minutes to hours? | lagged `PS`, `SIM`, `ACF`, `SLOPE`, `COM`, `T50`, `WITHIN_SD`, `BETWEEN_SD`. |
 | **Ultradian organisation** | Is there a slower recurring sleep-depth pattern, and do ambiguity or instability vary by its phase? | `U_MAG`, `U_COVERAGE`, `U_NCYC`, `UVAR`, `UQ`. |
 | **Reference scores and quality control** | How does a night project onto a reference panel, and were measurements estimable? | HDSTATS-PC scores and `QC` output. |
@@ -1324,7 +1324,7 @@ Nearby events with the same direction are consolidated, retaining the larger shi
 
 An event is marked as having stable flanks when both adjacent `stable-min` windows are stable-core and carry its respective left and right dominant states. `IS_TRANS` marks every sample within ±`window` seconds of any directional event. Transition-zone membership removes those samples from `IS_STABLE`, so the summaries form a binary `STABLE=1` versus `STABLE=0` partition: stable core versus everything else, including transitions and ambiguous/variable periods.
 
-HDSTATS also identifies longer settled bouts. For this step only, `PS` and `CONF` are centered-smoothed with a half-window of `bout-smooth` seconds (default 15 seconds) before applying the stable criterion. Stable runs are assigned their most frequent argmax state, adjacent same-state runs separated by at most `bout-gap` seconds are merged, and a merged span must last at least `bout-min` seconds (defaults: 30 and 120 seconds). A `BOUT_TRANS` is a change between adjacent qualifying bouts. It is anchored at the strongest directional transition event in the gap, or at the highest-PS sample when the gap contains none. `IS_BOUT_TRANS` marks its ±`window`-second neighbourhood.
+HDSTATS also identifies longer settled bouts. For this step only, `PS` and `CONF` are centered-smoothed with a half-window of `bout-smooth` seconds (default 15 seconds) before applying the stable criterion; transition-zone samples are again excluded. Stable runs are split wherever the argmax state changes, so each run has a single dominant state. Each run is then extended outward to the edge of its argmax-state run when that edge lies within `window` + `bout-smooth` seconds, which undoes the erosion caused by the transition zone and smoothing at a genuine stage change. Adjacent runs of the same state are merged when the intervening span (instability, or a brief excursion into another state) is no longer than both `bout-intrusion-max` seconds (default 60) and `bout-intrusion-frac` (default 0.08) times the shorter of the two spans being joined, so tolerance grows with how established the bout already is. A merged span must last at least `bout-min` seconds (default 120). A `BOUT_TRANS` is a change between adjacent qualifying bouts. It is anchored at the strongest directional transition event in the gap, or at the highest-PS sample when the gap contains none. `IS_BOUT_TRANS` marks its ±`window`-second neighbourhood.
 
 <h4>Summary measures</h4>
 
@@ -1338,29 +1338,42 @@ The overall context also reports `CORR_H_PS`, `PCT_STABLE`, and the stable-versu
 
 `TRANS_N_MATCHED` and `TRANS_PCT_MATCHED` additionally show how many directional transition events occur in a gap between matching settled bouts. A low percentage indicates that many directional crossings occur outside a settled bout-to-bout change, which is useful for characterising fragmented dynamics.
 
-By default, the direction-specific summary tables emit only observed pairs. `emit-all-trans` pads both `TRANS` and `BOUT_TRANS` summary tables with every possible directed pair (20 for `NSS=5`; 6 for `NSS=3`), setting counts and densities to zero and shape measures to `NA` for an unobserved pair. This supports rectangular cohort-level transition matrices. It does not pad SEC profiles.
+The direction-specific `TRANS` and `BOUT_TRANS` summary tables always include every possible directed pair (20 for `NSS=5`; 6 for `NSS=3`). An unobserved pair has zero count and density and `NA` shape measures, so cohort-level transition matrices are rectangular. SEC profiles are not padded.
+
+The `BOUT` table is a soft-called analogue of the [`HYPNO`](hypnograms.md#hypno) bout statistics. For each dominant state it reports the number, density, and duration distribution of qualifying settled bouts, the minutes in bouts of at least 5 and 10 minutes, and `BOUT_PCT`, the percentage of that state's time covered by qualifying bouts. When a sleep period is defined, `BOUT=WASO` repeats the wake summary for W-dominant bouts lying mostly inside the soft sleep period; `pre-post-wake=T` also adds `WPRE` and `WPOST` for wake bouts before soft sleep onset and after final sleep. `BOUT=W` keeps its all-wake meaning.
 
 <h4>Soft sleep timing and mixing</h4>
 
-This domain is the probabilistic counterpart of familiar hypnogram measures. Rather than declaring an epoch wholly N2 or wholly Wake, it credits each state with its posterior probability. For example, a 30-second sample with N2=0.8 contributes 24 expected seconds of N2. With `hd-metrics=T` (the default), HDSTATS sums that posterior mass into expected minutes (`HD_MINS`) for W, N1, N2, N3, R, NR, and sleep (`S`), plus `HD_PCT` and `HD_DENS` under the `SS` stratum.
+This domain is the probabilistic counterpart of familiar hypnogram measures. Rather than declaring an epoch wholly N2 or wholly Wake, it credits each state with its posterior probability. For example, a 30-second sample with N2=0.8 contributes 24 expected seconds of N2. With `hd-metrics=T` (the default), HDSTATS sums that posterior mass within the analysis interval into expected minutes (`HD_MINS`) for W, N1, N2, N3, R, NR, and sleep (`S`), plus `HD_PCT` and `HD_DENS` under the `SS` stratum. When a sleep period is defined, `SS=WASO` gives the wake mass inside it; `pre-post-wake=T` adds `WPRE` and `WPOST` for the wake mass before soft sleep onset and after final sleep. `SS=W` remains all wake in the analysis interval. The same `WASO` (and optional `WPRE`/`WPOST`) levels are added to the stage-conditioned posterior summaries and to the long-range wake measures.
 
 Sleep onset is the first sample whose forward `hd-onset-win` minute average of smoothed sleep mass reaches `hd-sleep-mass-th`. The final sustained sleep point uses the corresponding backward average and `hd-offset-mass-th`. These define `HD_SOL`, `HD_SPT`, `HD_WASO`, and `HD_SME`. REM onset uses smoothed REM mass and `hd-rem-mass-th`, producing `HD_REM_LAT` and `HD_REM_LAT2`. The smoothing window is `hd-smooth` seconds. A measure is omitted when its required onset, offset, or REM event cannot be identified.
 
-The `MIX` table summarizes specific kinds of ambiguity rather than ambiguity in general. It integrates the minimum posterior across a state set as expected jointly ambiguous minutes (`HD_MINS`): for example, high N2 and N3 probability together contributes to the N2/N3 mixture. Five-state sets include every pair plus N1/N2/N3 and W/N1/R; three-state sets include every pair and W/NR/R. `HD_DENS` is also reported for an unstratified context when soft timing is available.
+The `MIX` table summarizes specific kinds of ambiguity rather than ambiguity in general. It integrates the minimum posterior across a state set as expected jointly ambiguous minutes (`HD_MINS`): for example, high N2 and N3 probability together contributes to the N2/N3 mixture. Five-state sets include every pair plus N1/N2/N3 and W/N1/R; three-state sets include every pair and W/NR/R. `HD_DENS`, the mixing minutes as a proportion of the analysis interval, is also reported for the whole-night context (not within `annot=` strata).
 
 <h4>Analysis interval</h4>
 
-By default (`spt=T`), substantive HDSTATS summaries use the soft sleep period: the interval from sustained soft sleep onset through final sustained sleep, with a 5-minute flank on each side. `spt-flank=` sets both flanks; `spt-flank-pre=` and `spt-flank-post=` set them separately. This limits dynamics measures to the nocturnal sleep opportunity while retaining a small amount of the transition into and out of sleep.
+`core-mode=` selects the core interval that substantive HDSTATS summaries use. Ordinary summaries, transitions, bouts, long-range measures and ultradian measures are all restricted to this analysis interval:
 
-Set `spt=F` to analyse the complete recording. Alternatively, `fixed=N` selects an exact `N`-hour interval beginning at sustained soft sleep onset. A recording that does not contain the complete interval is excluded from that analysis; `qc=T` reports this as `HD_FIXED_SKIPPED`. The selected physical interval constrains ordinary summaries, long-range measures, and ultradian measures. `HD_SOL` deliberately remains measured from recording start.
+| `core-mode` | Core interval |
+| ---- | ---- |
+| `spt` (default) | Sustained soft sleep onset through final sustained sleep. |
+| `primary-island` | The largest island of smoothed soft sleep. Sleep runs separated by no more than `core-gap` seconds (default 7200) are merged, and an island needs at least `core-island-min` seconds of soft sleep mass (default 3600). This avoids merging separate sleep periods, such as a split night, into one long interval. If no island qualifies, HDSTATS falls back to `spt`. |
+| `recording` | The complete recording. |
+| `annot` | The interval between `lights_out` and `lights_on` markers, or a single positive-duration `lights_out` interval. Exactly one of each is required. |
+
+The analysis interval is the core plus a flank on each side: by default 5 minutes for `spt` and `primary-island`, and none for `annot`. `core-flank=` sets both flanks; `core-flank-pre=` and `core-flank-post=` set them separately. Every `core-*` duration is in seconds; a `-mins` variant such as `core-flank-mins=` gives the same value in minutes. Flanks retain a small amount of the transition into and out of sleep. `core-qc=T` (or `core-mode=primary-island`) writes `CORE_QC` diagnostics that compare the primary-island and `spt` selections, including the number of islands and a `SPLIT_NIGHT` flag. The retired `spt=`, `spt-flank=` and related options now stop with an error; for example, `spt=F` is now `core-mode=recording`.
+
+Within the analysis interval, the soft sleep period (SPT) runs from sustained soft sleep onset to final sustained sleep. `HD_SOL` is measured from the start of the analysis interval, so with `core-mode=annot` it is a conventional lights-out latency, and with `core-mode=recording` it is measured from recording start. `HD_WIN` reports the analysis-interval duration, and `HD_TRT` the total recording duration.
+
+Alternatively, `fixed=N` selects an exact `N`-hour core beginning at sustained soft sleep onset (or at recording start with `core-mode=recording`). By default, a fixed window has no flanks unless `core-flank=` options are given, and it cannot be combined with `core-mode=annot`. A recording that does not contain the complete interval is excluded from that analysis; `HD_FIXED_OK` and `HD_FIXED_AVAILABLE_HOURS` report this, and `qc=T` also reports `HD_FIXED_SKIPPED`.
 
 <h4>Long-range organisation</h4>
 
-Long-range measures ask how the sleep-state distribution is organized over tens of minutes to hours, rather than sample-to-sample. For example: does the posterior state at one time resemble that 30 minutes later; does REM probability accumulate late; and is a state variable stable within versus between large windows? Long-range analysis is enabled by default (`longrange=T`) when the selected interval is sufficiently long. At each `lr-lags` offset (default 10, 30, 60, and 90 minutes), HDSTATS reports posterior shift (`PS`) and similarity (`SIM`), together with argmax-stage autocorrelation (`ACF`). It also reports per-state overnight slope, posterior-mass centre of mass, and half-mass timing. The latter two are expressed both relative to the analysis interval (`COM`, `T50`, 0--1) and in minutes from its start (`COM_M`, `T50_M`).
+Long-range measures ask how the sleep-state distribution is organized over tens of minutes to hours, rather than sample-to-sample. For example: does the posterior state at one time resemble that 30 minutes later; does REM probability accumulate late; and is a state variable stable within versus between large windows? Long-range analysis is enabled by default (`longrange=T`). It describes the global trace, so it cannot be combined with `annot=`: use `longrange=F` when stratifying by annotation. At each `lr-lags` offset (default 10, 30, 60, and 90 minutes), HDSTATS reports posterior shift (`PS`) and similarity (`SIM`), together with argmax-stage autocorrelation (`ACF`). It also reports per-state overnight slope, posterior-mass centre of mass, and half-mass timing. The latter two are expressed both relative to the analysis interval (`COM`, `T50`, 0--1) and in minutes from its start (`COM_M`, `T50_M`). For `NSS=5`, `VAR=N3_NREM` (N3 as a fraction of NREM) and `VAR=R_SLEEP` (REM as a fraction of sleep) give timing that is independent of changing wake and NREM opportunity. `VAR=WASO` repeats the wake slope, timing and tiled-window measures within the soft sleep period.
 
 For each `lr-windows` duration (default 30 and 60 minutes), the selected interval is tiled at all possible sample offsets. `WITHIN_SD` summarizes posterior variation within tiles and `BETWEEN_SD` variation among tile means; values are averaged over the retained tilings rather than depending on an arbitrary first tile boundary.
 
-The strict minimum duration is `lr-min-duration=16200` seconds (4.5 hours). `gap-aware=T` is the default: it retains valid runs and observes elapsed recording time across internal invalid stretches. Set `gap-aware=F` for a strict contiguous-valid-core analysis. `fail-on-empty=T` turns a night without estimable long-range values into an error; otherwise, long-range rows are simply absent. `qc=T` adds interval/run diagnostics, and detailed estimability diagnostics are emitted in the long-range `QC` tables.
+`gap-aware=T` is the default: it retains valid runs and observes elapsed recording time across internal invalid stretches, never pairing samples across a gap. Each metric needs its own minimum number of pairs or windows; values that cannot be estimated are reported as `NA` rather than zero. With `gap-aware=T`, `fail-on-empty=T` stops with an error only if the interval has no valid samples. Set `gap-aware=F` for a strict analysis that requires one contiguous valid core of at least `lr-min-duration` seconds (default 16200, i.e. 4.5 hours), at least three times the longest lag, and at least four windows of the longest tiled window. In strict mode a core that fails these checks stops with an error unless HDSTATS-PC features are being produced, in which case the long-range inputs are simply unavailable. `qc=T` adds interval/run diagnostics, and detailed estimability diagnostics are emitted in the long-range `QC` tables.
 
 <h4>Soft ultradian organisation</h4>
 
@@ -1368,7 +1381,7 @@ Ultradian analysis describes a slower recurring pattern of sleep depth across th
 
 The compact whole-night outputs are `U_MAG`, sleep-mass-normalized ultradian amplitude; `U_COVERAGE`, the proportion of sleep mass with defined ultradian phase; and `U_NCYC`, the fractional phase progression in cycles. `U_NCYC` is the primary effective-cycle measure and can be fractional when a cycle is truncated at an interval boundary or interrupted by unsupported data.
 
-HDSTATS also models how posterior properties vary with ultradian phase. The `UVAR` rows cover `H`, `CONF`, `MG`, `PS`, and their three-state counterparts where applicable. Each is fitted as a time trend plus sine and cosine of phase, yielding `U_SLOPE`, `U_MOD`, `U_PEAK`, `U_R2`, and `U_PARTIAL_R2`. The HDSTATS-PC feature representation also retains the separate cosine and sine coefficients. This conditioning is enabled by default; use `ultra-condition=F` to suppress it, `ultra-condition-weighted=T` to weight the fit by local support, and `ultra-condition-max=` to bound its condition number (default 12).
+HDSTATS also models how posterior properties vary with ultradian phase. The `UVAR` rows cover `H`, `CONF`, `MG`, `PS`, `PS_LAG`, and their three-state counterparts where applicable. Each is fitted as a time trend plus sine and cosine of phase, yielding `U_SLOPE`, `U_MOD`, `U_PEAK`, `U_R2`, and `U_PARTIAL_R2`. The HDSTATS-PC feature representation also retains the separate cosine and sine coefficients. This conditioning is enabled by default; use `ultra-condition=F` to suppress it, `ultra-condition-weighted=T` to weight the fit by local support, and `ultra-condition-max=` to bound its condition number (default 12).
 
 `UQ` rows divide defined phase into four regions: descending early (`D1`), descending late (`D2`), rising early (`L1`), and rising late (`L2`). For each `UMETRIC`, `U_MEAN` gives the phase-region mean. Set `ultra-regions=F` to suppress these descriptive rows. `qc=T verbose=T` adds support, phase-coverage, half-cycle, and strict complete-cycle diagnostics; `U_STRICT_NCYC` is intentionally more conservative than `U_NCYC`.
 
@@ -1392,16 +1405,20 @@ HDSTATS also models how posterior properties vary with ultradian phase. The `UVA
 | `update-pp` | `F` | With `weights=`, replace selected posterior signals in memory; invalid samples are unchanged. |
 | `3state` | `T` | Also compute W/NR/R results. |
 | `lag` | `30` | Longer-lag `PS_LAG` interval in seconds. |
-| `spt` | `T` | Analyse the soft SPT plus flanks; set `F` for the full recording. |
-| `fixed` | empty | Exact N-hour analysis interval from sustained soft sleep onset; incomplete recordings are excluded. |
-| `spt-flank` | `300` | Pre- and post-SPT flank in seconds. |
-| `spt-flank-pre`, `spt-flank-post` | `300`, `300` | Separate pre- and post-SPT flanks in seconds. |
+| `core-mode` | `spt` | Core analysis interval: `spt`, `primary-island`, `recording`, or `annot` (`lights_out`/`lights_on`). |
+| `core-flank` | `300` | Pre- and post-core flank in seconds (0 for `annot` and `fixed=`). |
+| `core-flank-pre`, `core-flank-post` | `300`, `300` | Separate pre- and post-core flanks in seconds. |
+| `core-island-min` | `3600` | `primary-island`: minimum soft sleep mass for an island, in seconds. |
+| `core-gap` | `7200` | `primary-island`: maximum gap merged within one island, in seconds. |
+| `core-*-mins` | | Minute-based alternatives to each `core-*` duration above, e.g. `core-flank-mins=5`. |
+| `core-qc` | `F` | Emit `CORE_QC` primary-island/split-night diagnostics. |
+| `fixed` | empty | Exact N-hour core from sustained soft sleep onset (recording start with `core-mode=recording`); incomplete recordings are excluded. |
 | `longrange` | `T` | Compute long-range lag, trend, and tiled-window measures. |
 | `lr-lags` | `600,1800,3600,5400` | Long-range lags in seconds. |
 | `lr-windows` | `1800,3600` | Tiled long-range window lengths in seconds. |
-| `lr-min-duration` | `16200` | Minimum long-range analysis duration in seconds. |
+| `lr-min-duration` | `16200` | Minimum contiguous valid core for `gap-aware=F`, in seconds. |
 | `gap-aware` | `T` | Use valid runs while respecting elapsed time across internal invalid gaps; `F` requires a strict contiguous-valid core. |
-| `fail-on-empty` | `F` | Error rather than omit long-range results when no values are estimable. |
+| `fail-on-empty` | `F` | With `gap-aware=T`, stop with an error if the interval has no valid long-range samples. |
 | `conf-th` | `0.8` | Threshold used by `FRAC_LOW_CONF`. |
 | `stable-min` | `30` | Required duration of a stable-core flank, in seconds. |
 | `stable-ps` | `0.05` | Maximum `PS` for stable core. |
@@ -1410,13 +1427,15 @@ HDSTATS also models how posterior properties vary with ultradian phase. The `UVA
 | `shift-win` | `30` | Left and right support-window duration, in seconds. |
 | `window` | `60` | Transition and profile half-width, in seconds. |
 | `bout-min` | `120` | Minimum duration of a settled bout, in seconds. |
-| `bout-gap` | `30` | Maximum gap for merging same-state stable runs into a bout, in seconds. |
+| `bout-intrusion-max` | `60` | Maximum intervening span absorbed when merging same-state runs into a bout, in seconds. |
+| `bout-intrusion-frac` | `0.08` | Maximum intervening span as a fraction of the shorter of the two spans being merged. |
 | `bout-smooth` | `15` | Centered smoothing half-window for bout formation only; 0 disables it. |
 | `min-samples` | `20` | Minimum samples required for a summary row. |
 | `min-events` | `3` | Minimum complete events required for an aligned profile. |
-| `emit-all-trans` | `F` | Emit every directed `TRANS` and `BOUT_TRANS` pair in the pair-summary tables; bare implies `T`. Unobserved pairs have zero count/density and `NA` shape measures. |
+| `emit-all-trans` | `F` | Retained for compatibility; every directed `TRANS` and `BOUT_TRANS` pair is now always emitted. |
 | `annot` | empty | Annotation class used to create `ANNOT`-stratified summaries. |
 | `hd-metrics` | `T` | Emit soft sleep timing and state-mass measures. |
+| `pre-post-wake` | `F` | Also report pre-sleep (`WPRE`) and post-sleep (`WPOST`) wake alongside `WASO`, and label W-dominant bout annotations by zone. |
 | `hd-smooth` | `30` | Centered smoothing window for soft timing, in seconds. |
 | `hd-onset-win`, `hd-offset-win` | `10`, `10` | Forward and backward soft sleep support windows, in minutes. |
 | `hd-sleep-mass-th`, `hd-offset-mass-th` | `0.60`, `0.60` | Soft sleep-mass thresholds for onset and final sleep. |
@@ -1430,13 +1449,14 @@ HDSTATS also models how posterior properties vary with ultradian phase. The `UVA
 | `ultra-condition-weighted` | `F` | Weight phase-conditioned fits by local sleep support. |
 | `ultra-condition-max` | `12` | Maximum accepted condition number for phase-conditioned fits. |
 | `ultra-regions` | `T` | Emit four phase-region `UQ` summaries. |
+| `NR` | `PP_NR` | Output label for `emit-nr-pp`. |
 | `emit-nr-pp` | `F` | Create the `NR` channel by summing available N1/N2/N3 channels. |
 | `emit-stats` | `T` | Emit normal summaries and tables; set `F` for an in-memory `emit-nr-pp`, posterior-correction, or ultradian-signal-only operation. |
 | `emit-sigs` | empty | Add derived signals as `{prefix}_PS`, `{prefix}_H`, and `{prefix}_CONF`; also `PS3`, `H3`, and `CONF3` when applicable. Bare `emit-sigs` uses `hd`. |
-| `emit-annots` | empty | Add event and interval annotations with this class-name prefix; bare uses `hd`. |
-| `emit-annots-by-type` | `F` | Put each directional event type in a separate annotation class. |
-| `emit-spt` | `hd` | Emit soft-onset, final-wake, and SPT annotations under this root; `F` disables them. |
-| `emit-cycles` | `F` | Emit complete soft-ultradian cycle annotations as `{root}_cycle`; bare or `T` uses `hd`. These are not HYPNO NREM cycles. |
+| `emit-annots` | empty | Add event, bout, and interval annotations with this class-name prefix; bare uses `hd`. |
+| `emit-annots-by-type` | `F` | Put each directional event type in a separate annotation class; implies `emit-annots=hd` if not set. |
+| `emit-spt` | `hd` | Emit soft-onset, final-wake, SPT, and analysis-interval annotations under this root (default: the `emit-annots` root, else `hd`); `F` disables them. |
+| `emit-cycles` | `F` | Emit soft-ultradian cycle (`{root}_cycle`) and phase-region (`{root}_phase`) annotations; bare or `T` uses `hd`. These are not HYPNO NREM cycles. |
 | `emit-ultradian` | `F` | Add `U_PHASE`, `U_PHASE_VALID`, and `U_AMP` signals; requires a subsequent `WRITE` to save them. |
 | `ultra-diagnostics` | `F` | With `emit-ultradian=T`, also add `U_DEPTH` and `U_AMP_RAW`. |
 | `pc-out` | empty | Write one compact HDSTATS-PC feature line per individual. |
@@ -1454,11 +1474,11 @@ HDSTATS also models how posterior properties vary with ultradian phase. The `UVA
 
 `emit-sigs=hd` adds `hd_PS`, `hd_H`, and `hd_CONF`; with `3state`, it also adds `hd_PS3`, `hd_H3`, and `hd_CONF3`. Existing signal labels are left unchanged.
 
-`emit-annots=hd` adds point-event classes `hd_trans_event` and `hd_bout_trans_event`, plus interval classes `hd_stable`, `hd_trans`, and `hd_bout_trans`. Three-state mode adds matching `hd_3_*` classes. Point-event instances carry directions such as `N2toR`; stable intervals carry their dominant-state label. `emit-annots-by-type=T` incorporates the direction into the point-event class name.
+`emit-annots=hd` adds point-event classes `hd_trans_event` and `hd_bout_trans_event`, plus interval classes `hd_stable`, `hd_trans`, `hd_bout_trans`, and `hd_bout`. Three-state mode adds matching `hd_3_*` classes. Point-event and transition-interval instances carry directions such as `N2toR`; stable and bout intervals carry their dominant-state label. A W-dominant bout lying mostly inside the soft sleep period is labelled `WASO`; with `pre-post-wake=T`, other wake bouts are labelled `WPRE` or `WPOST`. `emit-annots-by-type=T` incorporates the direction into the point-event class name, e.g. `hd_trans_event_N2toR`. Re-running HDSTATS replaces, rather than duplicates, classes with the same name.
 
-Unless disabled (`emit-spt=F`), HDSTATS also emits `hd_sleep_onset`, `hd_final_wake`, and `hd_spt`, based on the soft timing criteria. `emit-spt=ROOT` changes the root. If `fixed=` is used and its interval is available, it additionally emits `ROOT_fixed`. These annotations are independent of `emit-annots`.
+Unless disabled (`emit-spt=F`), HDSTATS also emits `hd_sleep_onset`, `hd_final_wake`, and `hd_spt`, based on the soft timing criteria, plus `hd_lights_out` and `hd_lights_on` markers at the bounds of the analysis interval (core plus flanks). `emit-spt=ROOT` changes the root; otherwise it follows the `emit-annots` root. If `fixed=` is used and its interval is available, it additionally emits `ROOT_fixed`.
 
-`emit-cycles=hd` adds `hd_cycle` intervals for complete, supported trough-to-peak-to-trough soft ultradian cycles within the selected analysis interval. They do not represent canonical scored NREM cycles and are not emitted across unsupported, invalid, or boundary-partial segments.
+`emit-cycles=hd` adds `hd_cycle` intervals, labelled `C1`, `C2`, and so on, for supported trough-to-peak-to-trough soft ultradian cycles within the selected analysis interval. The leading portion of each supported run up to its first trough is also emitted (starting no earlier than soft sleep onset), flagged with the Boolean meta-data `partial`; each instance also carries `phase_start` and `phase_stop`. `hd_phase` intervals mark the `D1`, `D2`, `L1`, and `L2` phase regions used by `UQ`, with `cycle` and `partial` meta-data. Cycles do not represent canonical scored NREM cycles and are never extended across unsupported or invalid samples.
 
 `emit-ultradian=T` adds the native-resolution signals `U_PHASE`, `U_PHASE_VALID`, and `U_AMP`. `U_PHASE` is in radians from 0 to $2\pi$; undefined samples use `-1`, and `U_PHASE_VALID` explicitly marks defined phase. `U_AMP` is the support-qualified ultradian amplitude. `ultra-diagnostics=T` additionally writes `U_DEPTH` and `U_AMP_RAW`. Use `WRITE` after `HDSTATS` to save any emitted signals.
 
@@ -1473,7 +1493,9 @@ Unstratified output (strata: _none_)
 | Variable | Description |
 | ---- | ---- |
 | `HD_TWT` | Posterior-weighted wake time in the selected analysis interval (minutes). |
-| `HD_SOL` | Soft sleep latency from recording start (minutes). |
+| `HD_TRT` | Total recording duration (minutes), regardless of `core-mode`/`fixed=`. |
+| `HD_WIN` | Analysis-interval duration, core plus flanks (minutes). |
+| `HD_SOL` | Soft sleep latency from the start of the analysis interval (minutes). |
 | `HD_SPT` | Soft sleep-period time from first to final sustained sleep (minutes). |
 | `HD_WASO` | Posterior-weighted wake after soft sleep onset (minutes). |
 | `HD_SME` | Soft sleep-maintenance efficiency (%). |
@@ -1482,6 +1504,8 @@ Unstratified output (strata: _none_)
 | `U_MAG` | Sleep-mass-normalized soft-ultradian amplitude. |
 | `U_COVERAGE` | Fraction of sleep mass with defined ultradian phase. |
 | `U_NCYC` | Fractional supported ultradian phase progression, in cycles. |
+| `NREM_ILR_N1_VS_N2N3`, `NREM_ILR_N2_VS_N3` | Isometric log-ratio NREM composition from soft N1/N2/N3 minutes. |
+| `NREM_COM_N1_MINUS_N2`, `NREM_COM_N2_MINUS_N3` | Differences in long-range centre of mass (`COM`) between NREM stages. |
 | `HD_FIXED_AVAILABLE_HOURS`, `HD_FIXED_OK` | With `fixed=`, available duration after soft onset and whether the requested complete window was analysed. |
 
 Overall posterior summaries (strata: `NSS`; also `ANNOT,NSS` with `annot=`)
@@ -1530,8 +1554,21 @@ Soft stage durations (strata: `SS`)
 | Variable | Description |
 | ---- | ---- |
 | `HD_MINS` | Expected duration from posterior mass (minutes). |
-| `HD_PCT` | Expected duration as a percentage of total recording time for W and S, or total sleep mass for N1/N2/N3/NR/R. |
-| `HD_DENS` | Expected duration as a proportion of `HD_SPT`. |
+| `HD_PCT` | Expected duration as a percentage of the analysis interval for W, S, and wake zones, or of soft sleep mass for N1/N2/N3/NR/R. |
+| `HD_DENS` | Expected duration as a proportion of the analysis interval. |
+
+`SS` is `W`, `N1`, `N2`, `N3`, `R`, `NR`, or `S`, plus `WASO` (and `WPRE`/`WPOST` with `pre-post-wake=T`) when a soft sleep period is defined.
+
+Soft bout statistics (strata: `NSS,BOUT`; also `ANNOT,NSS,BOUT`)
+
+| Variable | Description |
+| ---- | ---- |
+| `BOUT_N`, `BOUT_DENS` | Number of qualifying settled bouts with this dominant state, and bouts per hour. |
+| `BOUT_DUR_MEAN`, `BOUT_DUR_MED`, `BOUT_DUR_P90`, `BOUT_DUR_MAX` | Mean, median, 90th percentile, and maximum bout duration (seconds). |
+| `BOUT_05`, `BOUT_10` | Minutes in bouts lasting at least 5 or 10 minutes. |
+| `BOUT_PCT` | Percentage of that state's time covered by qualifying bouts. |
+
+`BOUT` is a state label, plus `WASO` (and `WPRE`/`WPOST` with `pre-post-wake=T`) for W-dominant bouts by sleep-period zone.
 
 Directional transition summaries (strata: `NSS,TRANS`; also `ANNOT,NSS,TRANS`)
 
@@ -1557,7 +1594,7 @@ Joint mixing (strata: `NSS,MIX`; also `ANNOT,NSS,MIX`)
 | Variable | Description |
 | ---- | ---- |
 | `HD_MINS` | Expected minutes jointly ambiguous across the state set in `MIX`, calculated from the minimum posterior across that set. |
-| `HD_DENS` | `HD_MINS` as a proportion of `HD_SPT`; emitted only for unstratified `NSS,MIX` rows when soft timing is available. |
+| `HD_DENS` | `HD_MINS` as a proportion of the analysis interval; emitted for whole-night `NSS,MIX` rows, not within `annot=` strata. |
 
 Directional transition profiles (strata: `NSS,TRANS,SEC`; also `ANNOT,NSS,TRANS,SEC`)
 
@@ -1591,7 +1628,7 @@ Long-range timing and trend measures (strata: `NSS,VAR`)
 | `COM`, `COM_M` | Posterior-mass centre of mass, as a 0--1 position within the analysis interval and minutes from its start. |
 | `T50`, `T50_M` | Position at which 50% of posterior mass has accrued, as a 0--1 position and minutes from analysis start. |
 
-`VAR` identifies the relevant posterior/state quantity. `COM` and `T50` require at least two minutes of mass. Long-range values are emitted only when estimable under the selected gap policy.
+`VAR` is a state posterior (`W`, `N1`, ... or `W`, `NR`, `R`), `H`, `PS` (slope only), `WASO` (wake within the soft sleep period), or, for `NSS=5`, `N3_NREM` and `R_SLEEP` (timing only). `COM` and `T50` require at least two minutes of mass. Values that are not estimable under the selected gap policy are reported as `NA`.
 
 Long-range tiled-window measures (strata: `NSS,LRWIN,VAR`)
 
@@ -1623,9 +1660,11 @@ Operational and fit diagnostics (strata: `QC=1`; `qc=T` only)
 | Variables | Description |
 | ---- | ---- |
 | `N_VALID`, `PCT_VALID`, `N_INVALID_*` | Input posterior validity and leading, trailing, and internal invalidity counts. |
-| `HD_ANALYSIS*`, `HD_FIXED_SKIPPED` | Selected analysis interval, excluded time, invalid time, fallback status, and fixed-window exclusion status. |
+| `HD_ANALYSIS*`, `HD_EXCLUDED_PRE_SEC`, `HD_EXCLUDED_POST_SEC`, `HD_FIXED_SKIPPED` | Selected analysis interval, excluded time, invalid time, fallback status, and fixed-window exclusion status. |
 | `LR_*` | Long-range policy, valid-run, duration, and internal-gap diagnostics. |
 | `U_*` | Ultradian support, phase coverage, half-cycle, strict-cycle, and fit diagnostics. The detailed fit status and design condition number use `UVAR,QC=1`. |
+
+Core-selection diagnostics (strata: `CORE_QC`; with `core-qc=T` or `core-mode=primary-island`) report `N_ISLANDS`, `PRIMARY_VALID`, `FALLBACK_SPT`, primary-island and SPT core durations and their onset/final-wake differences, internal wake, `MAX_WAKE_GAP_MIN`, and `SPLIT_NIGHT` (more than one island, with the primary island holding under 80% of soft sleep mass).
 
 Long-range metric-specific diagnostics use `NSS,LRLAG,METRIC,QC`, `NSS,LRLAG,SS,METRIC,QC`, `NSS,VAR,METRIC,QC`, and `NSS,LRWIN,VAR,METRIC,QC`. They report retained pairs/windows, estimability, and any `NA_REASON` rather than silently converting a non-estimable result to zero.
 
@@ -1644,6 +1683,7 @@ Per-sample output (strata: `TIME`; `verbose` only)
 | ---- | ---- |
 | `H`, `CONF`, `MG`, `PS`, `PS_LAG`, `ARGMAX` | Five-state per-sample derived values. |
 | `IS_TRANS`, `IS_BOUT_TRANS`, `IS_STABLE` | Five-state transition-zone, bout-transition-zone, and stable-core indicators. |
+| `U_DEPTH`, `U_PHASE`, `U_PHASE_VALID`, `U_AMP`, `U_AMP_RAW` | Per-sample soft-ultradian depth, phase, phase validity, and amplitude (with `ultradian=T`). |
 | `H3`, `CONF3`, `PS3`, `PS3_LAG`, `ARGMAX3` | Three-state per-sample derived values. |
 | `IS_TRANS3`, `IS_BOUT_TRANS3`, `IS_STABLE3` | Three-state transition-zone, bout-transition-zone, and stable-core indicators. |
 
@@ -1672,7 +1712,7 @@ Stratify by an existing annotation class and retrieve direction-specific transit
 ```
 luna s.lst -o out.db annot-file=cycles.annot -s '
   RUN-POPS path=pops sig=C3_M2 resolution=5 emit-pp
-  HDSTATS annot=cycle'
+  HDSTATS annot=cycle longrange=F'
 
 destrat out.db +HDSTATS -r ANNOT NSS TRANS -v TRANS_N TRANS_DENS TRANS_PCT_MATCHED
 ```

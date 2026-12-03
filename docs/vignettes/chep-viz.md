@@ -1,6 +1,6 @@
 # R visualization code for the CHEP vignette
 
-These examples use the **`luna` 1.8.0** R package and the output databases
+These examples use the **`luna` 1.9.0** R package and the output databases
 created in the [CHEP vignette](chep.md). Run the setup and raw-data
 sections first; they keep the original PSD for later comparisons.
 

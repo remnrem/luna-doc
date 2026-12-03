@@ -38,7 +38,7 @@ that you figure out how to do the following:
   table](index.md#quick-links) (or visit
   <https://github.com/remnrem/luna-base/releases>) and select the archive for the
   appropriate platform: macOS (Intel or Silicon) or Windows. The table
-  provides both pinned **v1.8.0** assets and unpinned **latest release** links;
+  provides both pinned **v1.9.0** assets and unpinned **latest release** links;
   choose one route. (Linux users should compile from source.)
 
 2. Go to the command line on your machine, i.e. the `Terminal` App
@@ -53,13 +53,13 @@ the Windows download, there will be an additional file,
 ```
 usage: luna [sample-list|EDF] [n1] [n2] [@parameter-file] [sig=s1,s2] [v1=val1] < command-file
 ```
-For the pinned release, verify that the version is 1.8.0 (additional build
+For the pinned release, verify that the version is 1.9.0 (additional build
 details may also be shown). The unpinned route may report a newer release:
 ```
 luna -v
 ```
 ```
-luna-base version v1.8.0
+luna-base version v1.9.0
 ```
 
 5. To enable running `luna` from any folder, place all three
@@ -74,7 +74,7 @@ See [below](#macos-installation-notes) to fix this.
 
 The R interface is installed directly from `remnrem/lunaR` and does not
 require these command-line binaries. See [R installation](lunar.md)
-for pinned 1.8.0 and unpinned routes.
+for pinned 1.9.0 and unpinned routes.
 
 
 

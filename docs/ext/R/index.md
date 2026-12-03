@@ -1,6 +1,6 @@
 # Luna in R
 
-The R package **`luna` 1.8.0** brings Luna's sleep-signal analysis commands
+The R package **`luna` 1.9.0** brings Luna's sleep-signal analysis commands
 into R through [lunapi](../../lunapi/index.md). It follows the Python
 interface: create a project, open a recording, run commands, and retrieve
 results as R data frames.
@@ -21,14 +21,14 @@ luna_config()
 ```
 
 For the pinned R release, replace the `pak::pak()` line with
-`pak::pak("remnrem/lunaR@v1.8.0")`. See the
+`pak::pak("remnrem/lunaR@v1.9.0")`. See the
 [version-pinning instructions](../../download/lunar.md#specifying-particular-versions)
 to pin the Python engine too.
 
 First use sets up Python and lunapi automatically. If you already have a
 Python environment you want to use, select it before loading Luna.
 See [installation](../../download/lunar.md) for those steps, help with
-setup errors, and a pinned 1.8.0 route.
+setup errors, and a pinned 1.9.0 route.
 
 ## A first analysis
 

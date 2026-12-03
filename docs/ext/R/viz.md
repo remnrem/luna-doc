@@ -1,6 +1,6 @@
 # Plotting in R
 
-The **`luna` 1.8.0** plotting methods use base R graphics. You can plot a
+The **`luna` 1.9.0** plotting methods use base R graphics. You can plot a
 recording directly or pass existing results as R data frames.
 See the [worked example](example.md) for preparing the data.
 
@@ -204,7 +204,7 @@ lp$stgn(ss)
 
 ## Moving from old R plots
 
-These old plotting functions are not exported by 1.8.0. Use the new
+These old plotting functions are not exported by 1.9.0. Use the new
 helpers or draw plots directly from R data frames:
 
 | Old helper | Current approach |

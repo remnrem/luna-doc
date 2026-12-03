@@ -13,9 +13,10 @@ interface ([_lunaR_](ext/R/index.md)).
 
 ## Version
 
-The current stable version is __v1.8.0__ for `luna-base`, `luna-api`
-(the `lunapi` Python package), LunaScope, _lunaR_, and the Docker images.
-See [downloads](download/index.md#quick-links) for pinned 1.8.0 and unpinned routes.
+The current stable version is __v1.9.0__ for `luna-base`, `luna-api`
+(the `lunapi` Python package), LunaScope and _lunaR_ (the pinned Docker images remain at 1.8.0; use `:latest`
+for current images). See [downloads](download/index.md#quick-links) for pinned
+and unpinned routes.
 Use `luna -v` to display the specific build date/time.
 
 ## Where
