@@ -12,10 +12,16 @@ __current stable release is v1.9.0__: see [here](updates.md) for
 a list of changes/additions. Please direct any questions to `luna.remnrem@gmail.com`. For
 background on the project itself, see [About](about.md).
 
-!!! tip "LunaScope"
-     <a href="https://zzz-luna.org/lunascope/">LunaScope</a> is a new interactive GUI for Luna,
-     built on top of <em>lunapi</em>. It provides a more full-featured point-and-click
-     environment for visual review and interactive analysis.
+!!! tip "LunaOnline & LunaScope"
+     <a href="https://zzz-luna.org/online/">LunaOnline</a>
+     provides a zero-install version of Luna you can run in your browser (as [described here](lunaOnline.md)),
+     designed
+     for quick analyses or viewing of EDFs.
+     <a href="https://zzz-luna.org/lunascope/">LunaScope</a> is a new interactive desktop GUI
+     for Luna. It provides a more full-featured point-and-click
+     environment for visual review and interactive analysis.  Both tools are built on top of
+     the same core Luna library.
+     
 
 ## A family of Luna tools
 
@@ -31,9 +37,9 @@ provide fundamentally the same basic functionality:
    point-and-click GUI built on top of _lunapi_: this is often the easiest
    entry point for visual review and exploratory analysis
 
- - via [_scope_](lunapi/scope.md), an interactive viewer for JupyterLab
-   using _lunapi_: this is a lighter-weight embedded viewing option inside
-   Python notebooks
+ - via [_lunaOnline_](https://zzz-luna.org/online/), a web-based
+   interface for using Luna directly in the browser, without needing
+   to install anything locally
 
  - via the [_lunaC_](luna/args.md) command-line tool: this is the
    _original_ interface, and is still the best approach for working with

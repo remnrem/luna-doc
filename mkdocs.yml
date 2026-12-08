@@ -52,7 +52,9 @@ nav:
      - Concepts: 'luna/args.md'
      - Commands: 'ref/index.md'
      - Python: 'lunapi/index.md'
-     - lunaR: 'ext/R/index.md'     
+     - lunaR: 'ext/R/index.md'
+     - lunaScope: 'https://zzz-luna.org/lunascope/'
+     - lunaOnline: 'lunaOnline.md'
      - Vignettes: 'vignettes/index.md'
     
  - Updates: 'updates.md'
@@ -129,11 +131,12 @@ nav:
     - Reference: 'ext/R/ref.md'
     - Plotting: 'ext/R/viz.md'
 
- - NSRR: 'nsrr.md'
+ - lunaOnline: 'lunaOnline.md'
 
  - Vignettes:
     - 'Index' : 'vignettes/index.md'
     - 'DuckDB and Parquet' : 'vignettes/duckdb.md'
+    - 'NSRR' : 'nsrr.md'
     - 'INSERT alignment' : 'vignettes/insert.md'
     - 'Using Luna at scale' : 'vignettes/scale.md'
     - 'Windows users' : 'vignettes/windows.md'

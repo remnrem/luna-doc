@@ -4,6 +4,21 @@
 Current stable version: __v1.9.0__ (main [downloads](download/index.md) page)
 
 
+## v2.0.0 (unreleased)
+
+- Added `workers=N` to the Luna CLI for multi-core sample-list processing.
+  Workers write numbered databases or text tables and the main process
+  reports progress.
+- `HDSTATS core-mode=primary-island` now detects the sleep period (SPT)
+  within the largest qualifying sleep island. Analysis flanks stay within
+  that island. [HDSTATS](ref/pops.md#hdstats)
+- `PCOUPL meta=` averages numeric annotation metadata in 20-degree bins
+  of the instantaneous signal phase measured at each event's anchor.
+  It also reports how much metadata variation is explained by phase.
+  Both outputs work with `nreps=0`. [PCOUPL](ref/power-spectra.md#pcoupl)
+- Slow-wave annotations include their duration in seconds as `dur`.
+
+
 ## v1.9.0 (02-December-2026)
 
 _Major additions_
