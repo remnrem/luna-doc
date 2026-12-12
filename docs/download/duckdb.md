@@ -39,7 +39,7 @@ on a cluster.
 
 The installer creates `./duckdb-sdk` and checks the native link plus JSON
 and Parquet queries. It reuses a verified SDK and caches prebuilt archives
-in `.duckdb-downloads/`. For dependencies such as FFTW and LightGBM, see
+in `.duckdb-downloads/`. For other dependencies, such as LightGBM (and FFTW for v1.9.0 and earlier), see
 [Building Luna from source](source.md).
 
 ### Download an upstream x86-64 archive

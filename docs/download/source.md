@@ -48,72 +48,28 @@ following (all of which can be obtained for free):
   ```
 
 
-## FFTW3 
+## Bundled libraries
 
-Beyond the preliminaries mentioned above, Luna
-requires [FFTW3](<http://www.fftw.org>), a C subroutine library for
-computing the discrete Fourier transform (DFT).  If FFTW is not
-installed on your system, choose one of the following routes to obtain
-it:
+Beyond the preliminaries above, the current development version of
+`luna-base` needs no external library for its core build. Fourier
+transforms use [PocketFFT](https://github.com/mreineck/pocketfft), a
+header-only C++ library that is included in the source tree
+(`fftw/pocketfft_hdronly.h`, with its license in
+`fftw/pocketfft-LICENSE.md`). SQLite, Eigen, libsamplerate, zlib and
+TinyXML are also bundled.
 
-__Option 1) Use a package manager__ 
+Two optional libraries add features when present at build time:
 
-On a system with a package manager, e.g. such as
-[`apt`](https://wiki.debian.org/Apt) or [Homebrew](https://brew.sh),
-you can run the following to first update the required dependencies
-(possibly prefixing each command with `sudo` if needed, or installing
-locally):
+- [DuckDB](#duckdb), for the default DuckDB results format (Luna 1.9 and later)
+- [LightGBM](#lightgbm), for the gradient-boosting models used by some commands
 
-- On a Linux system using `apt-get`, first make sure everything is up-to-date:
-```
-apt-get update 
-```
-and then obtain FFTW:
-```
-apt-get install libfftw3-dev
-```
-
-- On a Mac using the [Homebrew](https://brew.sh) package manager, you might try:
-```
-brew install fftw 
-```
-
-If these options install FFTW so that it is accessible
-system-wide, no special steps will be necessary when compiling
-Luna.   If not, you will need to add an extra argument when compiling Luna.  For
-example, newer versions of Homebrew place files under `/opt/homebrew/` which will
-not, by default, be in the system path. Check by typing:
-```
-echo $PATH
-```
-You can either add that folder to the path, or add `FFTW=/opt/homebrew/` when running `make` as shown below.
-
-
-__Option 2) Compile FFTW from source__
-
-Alternatively, go to the [FFTW download page](http://www.fftw.org/download.html) to
-pull the latest source.  The current version used to compile Luna is
-3.3.10, which you can directly download from this link:
-[`http://www.fftw.org/fftw-3.3.10.tar.gz`](http://www.fftw.org/fftw-3.3.10.tar.gz).
-
-Let's say you download `fftw-3.3.10.tar.gz` to the directory
-`/home/joe/fftw/`.  The following should compile and install FFTW _in
-that directory_ (i.e. rather than system-wide):
-
-```
-cd /home/joe/fftw/
-
-tar -xzvf fftw-3.3.10.tar.gz
-
-cd fftw-3.3.10
-
-./configure --enable-shared --prefix=/home/joe/fftw/
-
-make && make install
-```
-
-You'll then need to set the `FFTW` variable when compiling `luna-base`,
-as noted in the next section.
+!!! note "FFTW3 is no longer a dependency"
+    Luna versions up to and including **v1.9.0** require
+    [FFTW3](http://www.fftw.org). Later versions, including the current
+    development branch, use the bundled PocketFFT instead, so you do not
+    need to install FFTW. If you build the pinned **v1.9.0** release,
+    follow the [FFTW3 instructions](#fftw3-luna-v190-and-earlier) below
+    first.
 
 ## Luna base
 
@@ -138,7 +94,7 @@ Enter the `luna-base` folder:
 cd luna-base
 ```
 
-__If FFTW libraries are accessible system-wide, to build luna:__
+__To build luna:__
 
 - On a Linux platform:
 ```
@@ -149,17 +105,9 @@ make
 make ARCH=MAC
 ```
 
-__To specify a non-standard location of the Luna dependencies__, i.e. if these were installed 
-in `/home/joe/fftw/`, then set the `FFTW` variable equal to that location:
-
-- On a Linux platform
-```
-make FFTW=/home/joe/fftw/
-```
-- On a macOS platform
-```
-make ARCH=MAC FFTW=/home/joe/fftw/
-```
+For the pinned **v1.9.0** release, FFTW3 must be installed first. If it
+is not in a standard location, add `FFTW=/path/to/fftw/` to the `make`
+command; see [FFTW3 (Luna v1.9.0 and earlier)](#fftw3-luna-v190-and-earlier).
 
 _Hopefully_, this will result in a ready-to-run executable, `luna`, as
 well as `destrat` and some other files.  Test these by typing
@@ -419,3 +367,88 @@ cd /c/path/to/luna-base
 make ARCH=WINDOWS ORT=1 \
   ORT_PATH=C:/onnxruntime/dist/cpu-shared
 ```
+
+
+## FFTW3 (Luna v1.9.0 and earlier)
+
+This section applies only when building Luna **v1.9.0 or earlier**.
+Later versions bundle PocketFFT and do not need FFTW. (Developers can
+still build a current version against FFTW for numerical comparisons
+with `make FFT_BACKEND=fftw3`, which uses the same `FFTW=` setting
+described here.)
+
+Luna v1.9.0 and earlier require [FFTW3](<http://www.fftw.org>), a C
+subroutine library for computing the discrete Fourier transform (DFT).  If FFTW is not
+installed on your system, choose one of the following routes to obtain
+it:
+
+__Option 1) Use a package manager__ 
+
+On a system with a package manager, e.g. such as
+[`apt`](https://wiki.debian.org/Apt) or [Homebrew](https://brew.sh),
+you can run the following to first update the required dependencies
+(possibly prefixing each command with `sudo` if needed, or installing
+locally):
+
+- On a Linux system using `apt-get`, first make sure everything is up-to-date:
+```
+apt-get update 
+```
+and then obtain FFTW:
+```
+apt-get install libfftw3-dev
+```
+
+- On a Mac using the [Homebrew](https://brew.sh) package manager, you might try:
+```
+brew install fftw 
+```
+
+If these options install FFTW so that it is accessible
+system-wide, no special steps will be necessary when compiling
+Luna.   If not, you will need to add an extra argument when compiling Luna.  For
+example, newer versions of Homebrew place files under `/opt/homebrew/` which will
+not, by default, be in the system path. Check by typing:
+```
+echo $PATH
+```
+You can either add that folder to the path, or add `FFTW=/opt/homebrew/` when running `make` as shown below.
+
+
+__Option 2) Compile FFTW from source__
+
+Alternatively, go to the [FFTW download page](http://www.fftw.org/download.html) to
+pull the latest source.  The current version used to compile Luna is
+3.3.10, which you can directly download from this link:
+[`http://www.fftw.org/fftw-3.3.10.tar.gz`](http://www.fftw.org/fftw-3.3.10.tar.gz).
+
+Let's say you download `fftw-3.3.10.tar.gz` to the directory
+`/home/joe/fftw/`.  The following should compile and install FFTW _in
+that directory_ (i.e. rather than system-wide):
+
+```
+cd /home/joe/fftw/
+
+tar -xzvf fftw-3.3.10.tar.gz
+
+cd fftw-3.3.10
+
+./configure --enable-shared --prefix=/home/joe/fftw/
+
+make && make install
+```
+
+You'll then need to set the `FFTW` variable when compiling `luna-base`:
+
+```
+make FFTW=/home/joe/fftw/
+```
+
+or, on macOS:
+
+```
+make ARCH=MAC FFTW=/home/joe/fftw/
+```
+
+If FFTW is installed system-wide, plain `make` (or `make ARCH=MAC`) is
+enough, as described under [Luna base](#luna-base).

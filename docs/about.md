@@ -89,8 +89,9 @@ is worth following whenever practical.
 
 Luna uses a number of excellent open-source components, in particular:
 
-- [FFTW](http://www.fftw.org) library
+- [PocketFFT](https://github.com/mreineck/pocketfft) header-only FFT library (bundled; Luna v1.9.0 and earlier used the [FFTW](http://www.fftw.org) library)
 - [SQLite](https://www.sqlite.org/index.html) embedded database
+- [DuckDB](https://duckdb.org) embedded analytical database, used for the default results format
 - [R Project for Statistical Computing](http://www.r-project.org)
 - [Python](http://python.org) and the [JupyterLab](http://jupyter.org) framework
 - [Eigen](https://eigen.tuxfamily.org/index.php?title=Main_Page) C/C++ matrix/linear algebra library

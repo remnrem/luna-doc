@@ -45,9 +45,10 @@ that you figure out how to do the following:
 for macOS, or PowerShell for Windows.
 
 3. Unzip/untar the archive, which will extract executable files
-(e.g. at least `luna`, `destrat` and `behead`) into the _current directory_.  (For
-the Windows download, there will be an additional file,
-`libfftw3-3.dll`.)
+(e.g. at least `luna`, `destrat` and `behead`) into the _current directory_.  (The
+Windows download also contains supporting DLLs. Windows builds of
+v1.9.0 and earlier include `libfftw3-3.dll`; later versions no longer
+use FFTW.)
 
 4. Test if it works by typing `luna` or `./luna`.  You should see something like:
 ```
