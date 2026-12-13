@@ -126,6 +126,8 @@ A few differences matter when translating:
   and instance `table()` methods query their current results instead.
 - Missing output tables and unknown signal/annotation names raise R
   errors. Use `strata()`, `chs()`, and `annots()` to see available names.
+  Inside Luna commands, though, an unmatched `sig=` channel is skipped
+  without an error: the command just produces no output for it.
 - R plotting methods use base graphics. See [plotting](viz.md) for sizing
   and data requirements.
 

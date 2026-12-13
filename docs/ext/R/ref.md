@@ -391,6 +391,14 @@ i$strata()
 spectrum <- i$table("PSD", c("CH", "F"))
 ```
 
+Channel lists in Luna commands, such as `sig=C3`, select from the
+channels present; names that do not match are skipped without an
+error. If none match, the command runs on no signals and produces no
+output table, so a later `i$table()` call reports that the table is
+missing. Check `i$chs()` for the recording's channel names. By
+contrast, R methods such as `i$data()` raise an error for an unknown
+channel.
+
 `"CH_F"`, `"F_CH"`, and `c("CH", "F")` select the same factor set.
 `"BL"` selects baseline output with no factors; it does not mean all
 output tables. Requesting a missing table raises an error listing the
@@ -408,7 +416,7 @@ Use `r <- i$proc(...)` to keep the results of a particular run.
 | `i$epochs()` | Return an epoch table with available columns `E`, `E1`, `LABEL`, `HMS`, `START`, `STOP`, `DUR` |
 | `i$mask(f = NULL)` | Apply one or more `MASK` option strings, then run `RE`. With `NULL`, do nothing |
 | `i$segments()` | Return the `SEGMENTS` table, stratified by `SEG` |
-| `i$stages()` | Return per-epoch `STAGE` output as a data frame |
+| `i$stages()` | Return per-epoch `STAGE` output as a data frame. If masks leave no epochs, `epochs()` and `stages()` return zero-row data frames (lunaR versions after 1.9.0) |
 | `i$freeze(f)` | Save the current state under tag `f` |
 | `i$thaw(f, remove = FALSE)` | Restore a saved tag; optionally remove the saved copy |
 | `i$empty_freezer()` | Remove all saved freezes |

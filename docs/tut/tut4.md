@@ -86,9 +86,11 @@ command-line tutorial:
 i$eval("DESC")
 ```
 
-Use `i$eval()` when you want to run commands on this recording. Use
-`i$proc()` when you also want to keep their output tables. For all
-recordings in the sample list, use `p$proc()`.
+Use `i$eval()` to run commands on this recording; `i$table()` then
+reads their output, until the next command replaces it. Use `i$proc()`
+when you want to keep a run's tables: it returns a result object that
+later commands do not change. For all recordings in the sample list,
+use `p$proc()`.
 
 ## Signal summary statistics
 
@@ -231,7 +233,11 @@ print(d_rem[d_rem$ANNOT == "Obstructive_Apnea", c("ID", "COUNT", "DUR")],
 
 The [`ANNOTS`](../ref/annotations.md#annots) reference explains how event
 counts and durations interact with masks. Individuals without REM may
-have no rows in this result.
+have no rows in this result. Likewise, if a mask such as
+`MASK ifnot=R & RE` leaves an individual with no epochs, `i$epochs()`
+and `i$stages()` return data frames with no rows (lunaR versions after
+1.9.0; in 1.9.0, `stages()` returns `NULL` and `epochs()` raises an
+error).
 
 ## Putting it together
 
