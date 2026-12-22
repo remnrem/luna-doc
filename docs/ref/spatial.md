@@ -88,10 +88,6 @@ Verbose channel location information (option: `verbose`, strata: `CH`)
 | `POLAR_ANGLE` | Angle (Polar) |
 | `POLAR_RAD` | Radius (Polar) |
 
-<h3>Example</h3>
-
-_to be completed_
-
 
 ## SL
 

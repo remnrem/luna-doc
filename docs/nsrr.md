@@ -58,7 +58,7 @@ The same label sanitization and
 [space-handling settings](luna/args.md#spaces-in-channel-and-annotation-names)
 apply to registered aliases and incoming annotation labels. Unrecognized
 nonempty labels are retained after this normalization.
-The tables below list every alias-to-target definition in `annot/nsrr-remap.cpp`,
+The tables below list all of the alias-to-target mappings,
 grouped by purpose and separated into default and optional mappings.
 Inspect your recording's actual labels with [`ANNOTS`](ref/annotations.md#annots)
 before writing selection rules.
@@ -115,8 +115,7 @@ These mappings are also part of the default setup:
 
 ### Arousals
 
-The following event mappings require `nsrr-remap=T`. All aliases defined
-in the source are listed.
+The following event mappings require `nsrr-remap=T`.
 
 | Configured target | Defined input aliases |
 | --- | --- |

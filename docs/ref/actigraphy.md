@@ -7,7 +7,7 @@ These commands support analysis of wrist or waist actigraphy recordings spanning
 | Command | Description |
 |---|---|
 | [`DAYS`](#days) | Create day and clock-time annotations for multi-day recordings |
-| [`ACTIG`](#actig) | Non-parametric circadian metrics and wake/sleep scoring |
+| [`ACTIG`](#actig) <span class="dev-tag dev-tag--beta">Beta</span> | Non-parametric circadian metrics and wake/sleep scoring |
 
 ---
 
@@ -55,9 +55,9 @@ luna s.lst -s 'DAYS anchor=12 hours weekend'
 
 _Non-parametric circadian metrics and wake/sleep scoring from actigraphy_
 
-!!! warning "Active development"
-    [`ACTIG`](actigraphy.md#actig) is under active development and expansion. Defaults, scoring
-    options, QC behavior, and output details may still evolve.
+!!! beta "Beta"
+    This command can be used, but is still under active development. Its
+    defaults, options and output may change in future releases.
 
 [`ACTIG`](actigraphy.md#actig) analyses a continuously sampled activity channel — actigraphy counts,
 ENMO, or any other non-negative movement metric — recorded over multiple days.

@@ -210,18 +210,11 @@ This is especially useful if you want:
 
  - a setup that mixes Luna with Python code
 
-The docs note that `scope` requires JupyterLab.  In the Luna source,
-the `lunascope`-specific hooks are visible in
-`~/luna-base/lunapi/segsrv.cpp` and `~/luna-base/lunapi/segsrv.h`,
-which is a good indication that this workflow is a first-class part of
-the current codebase.
+Note that `scope` requires JupyterLab.
 
-If your institution already provides JupyterHub, then a practical
-approach can be to expose the same JupyterLab + `_lunapi_` workflow in
-that environment.  That is an inference from the documented JupyterLab
-setup rather than a separately documented Luna deployment recipe, but
-in practice it is often a sensible Windows-friendly option because it
-moves most environment management to the server side.
+If your institution already provides JupyterHub, you may be able to use
+_lunapi_ and `scope` there. This can be a convenient option for Windows
+users, as most of the environment is then managed on the server.
 
 
 ## A few practical hints

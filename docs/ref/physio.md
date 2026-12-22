@@ -6,22 +6,22 @@ These commands analyse non-EEG physiological channels commonly recorded in PSG. 
 
 | Command | Description |
 | ---- | ------ |
-| [`HRV`](#hrv) | Estimate heart-rate variability metrics from ECG |
+| [`HRV`](#hrv) <span class="dev-tag dev-tag--beta">Beta</span> | Estimate heart-rate variability metrics from ECG |
 | [`RAI`](#rai) | Calculate the REM atonia index from chin EMG |
-| [`AROUSALS`](#arousals) | Detect candidate sleep arousals from EEG and optional EMG |
-| [`LM`](#lm) | Detect leg movements and periodic leg movements (WASM 2016) |
-| [`COMBINE-EMG`](#combine-emg) | Build a single continuous EMG channel from 2+ candidate channels |
-| [`DESAT`](#desat) | Detect oxygen desaturation events from SpO2 |
-| [`RESP-LINK`](#resp-link) | Link respiratory events to desaturation and arousal responses |
+| [`AROUSALS`](#arousals) <span class="dev-tag dev-tag--beta">Beta</span> | Detect candidate sleep arousals from EEG and optional EMG |
+| [`LM`](#lm) <span class="dev-tag dev-tag--alpha">Alpha</span> | Detect leg movements and periodic leg movements (WASM 2016) |
+| [`COMBINE-EMG`](#combine-emg) <span class="dev-tag dev-tag--alpha">Alpha</span> | Build a single continuous EMG channel from 2+ candidate channels |
+| [`DESAT`](#desat) <span class="dev-tag dev-tag--beta">Beta</span> | Detect oxygen desaturation events from SpO2 |
+| [`RESP-LINK`](#resp-link) <span class="dev-tag dev-tag--alpha">Alpha</span> | Link respiratory events to desaturation and arousal responses |
 | [`RESPBREATH`](#respbreath) | Segment respiratory channels into breath events |
 
 ## [`HRV`](physio.md#hrv)
 
 _Estimate heart-rate variability metrics from ECG_
 
-!!! warning "Active development"
-    [`HRV`](physio.md#hrv) is under active development and expansion. Defaults, derived metrics,
-    and output details may still evolve.
+!!! beta "Beta"
+    This command can be used, but is still under active development. Its
+    defaults, options and output may change in future releases.
 
 [`HRV`](physio.md#hrv) detects ECG R peaks, derives RR intervals, optionally annotates those peaks and intervals, and then reports time-domain and frequency-domain HRV metrics. It can be run on a whole recording, by epoch, and optionally within specified annotation classes.
 
@@ -159,9 +159,9 @@ luna s.lst -s 'EPOCH len=1 & RAI sig=EMG th=1 th2=2'
 
 _Detect candidate sleep arousals from EEG and optional EMG_
 
-!!! warning "Under development"
-    [`AROUSALS`](physio.md#arousals) is under development. Defaults, heuristics, and output details
-    may still evolve.
+!!! beta "Beta"
+    This command can be used, but is still under active development. Its
+    defaults, options and output may change in future releases.
 
 [`AROUSALS`](physio.md#arousals) detects candidate arousals from EEG and optional EMG channels using short overlapping windows and a small set of derived features. It writes stage-stratified summary counts and feature means by class, adds annotation tracks for detected events, and can optionally add derived channels. With `manual=<annotation>`, it also summarizes an existing manual event annotation and, when automated events are available, reports one-to-one event-level comparison statistics.
 
@@ -210,8 +210,8 @@ _Detect candidate sleep arousals from EEG and optional EMG_
 
 <h3>Notes</h3>
 
-- The implementation resets epochs internally using `win` and `inc`, and requires EDF record durations that are a multiple of 1 second for signal-based detection.
-- EEG sample rates must be sufficiently high and consistent across EEG channels; the current code rejects EEG sample rates below 60 Hz.
+- [`AROUSALS`](physio.md#arousals) sets its own epochs using `win` and `inc`, and requires EDF record durations that are a multiple of 1 second for signal-based detection.
+- EEG sample rates must be at least 60 Hz and consistent across EEG channels.
 - Automated events are emitted as `arousal_nrem/rem`, `arousal_long_nrem/rem`, and aggregate classes such as `arousal_all_nrem/rem`.
 - Manual events are assigned to NREM or REM by the stage with the greatest temporal overlap. Events with no sleep-stage overlap are not included in stage-stratified manual summaries.
 - Comparison uses `arousal_all_nrem/rem` versus the manual annotation, any positive overlap by default, and greedy one-to-one matching. `manual-min-overlap` can require a larger overlap. `START_D` is automated start minus manual start, so positive values mean the automated event starts later; `DUR_D` is automated duration minus manual duration.
@@ -230,9 +230,9 @@ luna s.lst -s 'AROUSALS manual=man_arousal'
 
 _Detect oxygen desaturation events from SpO2_
 
-!!! warning "Under development"
-    [`DESAT`](physio.md#desat) is under development. Parameter defaults, event definitions, and
-    output details may still evolve.
+!!! beta "Beta"
+    This command can be used, but is still under active development. Its
+    defaults, options and output may change in future releases.
 
 [`DESAT`](physio.md#desat) detects oxygen desaturation events from an SpO2 signal using a forward
 scanning algorithm with a rolling median baseline. The implementation is
@@ -313,20 +313,14 @@ luna s.lst -s 'DESAT sig=SpO2 drop=3 dur=10'
 
 _Link respiratory events to likely desaturation and arousal responses_
 
-!!! warning "Under development"
-    [`RESP-LINK`](physio.md#resp-link) is under development: documentation is
-    being written, but the command is not yet ready for general use and is
-    highly likely to change (template learning, fallback timing, and linkage
-    thresholds may still evolve).
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
 
 ## [`RESPBREATH`](physio.md#respbreath)
 
 _Respiratory breath segmentation for timing / phase-locking analyses_
-
-!!! note "Reconstructed section"
-    This section was rebuilt from the `RESPBREATH` command definition in
-    `cmddefs.cpp` after the original prose was accidentally deleted during an
-    editing pass; please review it against the actual command behavior.
 
 [`RESPBREATH`](physio.md#respbreath) detects individual breaths from one or more respiratory PSG
 channels (nasal cannula, thermistor, effort belt) and emits breath-level timing
@@ -388,7 +382,6 @@ confidence or rescue timing where the primary fails.
 
 | Parameter | Example | Description |
 | ---- | ---- | ---- |
-| `use-hilbert` | `no` | Use Hilbert envelope for amplitude/noise estimation (currently a placeholder) |
 | `verbose` | `no` | Verbose logging |
 | `annot-breath` | `BREATH` | Annotation label for breath intervals |
 | `annot-insp` | `INSP` | Annotation label for inspiratory sub-intervals (omit to suppress) |
@@ -432,16 +425,16 @@ luna s.lst -s 'RESPBREATH sig=NASAL,THOR primary=auto fuse=yes'
 
 _Detect leg movements and periodic leg movements (WASM 2016)_
 
-!!! warning "Under development"
-    [`LM`](physio.md#lm) is under development: documentation is being written,
-    but the command is not yet ready for general use and is highly likely to
-    change (detection methods, parameters, and output format).
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
 
 ## [`COMBINE-EMG`](physio.md#combine-emg)
 
 _Build a single continuous EMG channel from 2+ candidate channels_
 
-!!! warning "Under development"
-    [`COMBINE-EMG`](physio.md#combine-emg) is under development: documentation
-    is being written, but the command is not yet ready for general use and is
-    highly likely to change.
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.

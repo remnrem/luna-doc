@@ -887,8 +887,8 @@ detection, or only remove very aberrant signals based on global
 outlier status.
 
 To examine one of the removed epochs more closely (we can use `scope`
-as below, also), here we illustrate using commands such as `DUMP` and
-[`MATRIX`](../ref/outputs.md#matrix) to obtain simple, plain-text signal data.  This extracts the
+as below, also), here we illustrate using the
+[`MATRIX`](../ref/outputs.md#matrix) command to obtain simple, plain-text signal data.  This extracts the
 EEG signal only, for the first individual's epoch 220.  (This was one
 of the flagged epochs, as you can see by examining the output of
 `DUMP-MASK` above.

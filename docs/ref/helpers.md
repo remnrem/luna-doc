@@ -428,9 +428,8 @@ input can be one number per line or any whitespace-separated stream of numbers.
 | `k` | `k=100` | Number of candidate threshold bins / cut-points to evaluate |
 
 !!! note
-    The current implementation reads values from standard input. Although older
-    helper conventions sometimes mention a sample list, `--otsu` does not use an
-    EDF or sample list in this code path.
+    `--otsu` reads values from standard input only; it does not use an EDF or
+    sample list.
 
 <h3>Output</h3>
 

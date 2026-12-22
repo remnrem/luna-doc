@@ -9,7 +9,7 @@ These commands characterize temporal dynamics in sleep signals and events: [`EPD
 | [`EPDYN`](#epdyn) | Summarize epoch-level outputs by NREM cycles |
 | [`EVTDYN`](#evtdyn) | Summarize temporal dynamics of annotation events |
 | [`SIGDYN`](#sigdyn) | Summarize the temporal dynamics of a signal |
-| [`DPP`](#dpp) | Multiscale local features, and (`--dpp-fit`) dynamic phenotype projection |
+| [`DPP`](#dpp) <span class="dev-tag dev-tag--alpha">Alpha</span> | Multiscale local features, and (`--dpp-fit`) dynamic phenotype projection |
 
 ## EPDYN
 
@@ -271,7 +271,7 @@ Peri-event offset/bin detail (strata: `CH` × `ANNOT` × `SEC`)
 
 _Multiscale local features over trailing causal windows, and (`--dpp-fit`) Dynamic Phenotype Projection_
 
-!!! warning "Under development"
-    `DPP` and `--dpp-fit` are under development: documentation is being written,
-    but the command is not yet ready for general use and is highly likely to
-    change (parameters, feature set, and output format) in upcoming releases.
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.

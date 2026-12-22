@@ -1753,6 +1753,7 @@ _Misc_
 | [`ch-clear`](#channel-types)| Clear all channel type mappings |
 | `show-assignments` | Verbosely show variable assignments |
 | `legacy-hjorth` | Use the legacy Hjorth implementation |
+| `legacy-resample` | Resample by calling libsamplerate directly, rather than the default (equivalent, faster) polyphase implementation |
 | `devel` | Enable developer mode |
 
 
@@ -2628,10 +2629,25 @@ failure rather than continuing.
 
 The special variables `verbose` and `silent` control the level of console output.
 
+By default, Luna limits option text in the initial command table and each
+command's `options:` line to 160 characters, including the trailing `...`.
+Set `verbose=T` to show the complete option text in the log. Result
+databases always store the complete command options.
+
+```bash
+luna s.lst verbose=T -o out.db -s 'STATS sig=*'
+```
+
+`XCORR` reports the number of channel pairs and epochs it processes.
+`COPY`, `HILBERT`, and `ROBUST-NORM` summarize their work by channel count.
+
 Two related advanced options are `show-assignments`, which makes Luna
 more verbose about variable assignment, and `devel`, which enables
 developer-oriented behavior.  The `legacy-hjorth` option switches to
-the legacy Hjorth implementation.
+the legacy Hjorth implementation.  The `legacy-resample` option makes
+resampling (e.g. `RESAMPLE`) call libsamplerate directly instead of
+the default polyphase implementation, which applies the same filters
+and gives the same results, faster.
 
 ```
 luna s.lst 1 verbose=T -o out.db -s HEADERS

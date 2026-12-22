@@ -920,6 +920,7 @@ _Secondary parameters_
 | `segment-mean` | | Use the mean (rather than median) across segments, within epoch |
 | `epoch-mean`   | | Use the mean (rather than median) across epochs | 
 | `fast` | | Use a faster (but less accurate) linear resampling method |
+| `threads` | 1 | Compute the up/down-sampled spectra for different `h` in parallel, on this many threads (results are identical) |
 | `segment-sec` | 5 | Set the Welch segment size (default 4 seconds) |
 | `segment-overlap` | 2.5 | Set the Welch segment overlap/increment (default 2 seconds) ||
 | `no-window` | | No windowing for Welch method |

@@ -226,7 +226,7 @@ Summary information (strata: _none_)
 | `CONTIG` | 1 when epochs were defined with `contig`; otherwise 0 |
 
 !!! note "Generic epoch duration summaries"
-    In the current implementation, summary `DUR` and `FIXED_DUR` can be 0
+    The summary values of `DUR` and `FIXED_DUR` can be 0
     even for generic epochs created with `fixed`. Use the per-epoch `DUR`
     values to obtain their actual durations.
 

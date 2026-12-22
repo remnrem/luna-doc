@@ -22,7 +22,7 @@ support for model classes beyond linear models will be compiled here.
 | [Overview](#overview)   | Overview of the PREDICT framework | 
 | [`PREDICT`](#predict)   | Make a prediction given a model and pre-calculated features |
 | [Models](#models)       | Currently supported models |
-| [`ORT`](#ort)           | Run an ONNX Runtime model on signal windows |
+| [`ORT`](#ort) <span class="dev-tag dev-tag--alpha">Alpha</span>           | Run an ONNX Runtime model on signal windows |
 
 ## Overview
 
@@ -776,6 +776,7 @@ to 80.
 
 _Run an ONNX Runtime model on signal windows_
 
-!!! warning "Under development"
-    `ORT` is under development: documentation is being written, but the
-    command is not yet ready for general use and is highly likely to change.
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.

@@ -67,6 +67,7 @@ nav:
     - 'lunaR': 'download/lunar.md'
     - 'Source': 'download/source.md'
     - 'DuckDB': 'download/duckdb.md'
+    - 'C++ API': 'ext/api.md'
     - 'Data': 'download/data.md'
 
  - Tutorial:

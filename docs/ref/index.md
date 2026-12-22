@@ -51,9 +51,15 @@ function](../luna/args.md#help).
 |[Simulation](simul.md)            | Simulation of time-series data |
 |[Helpers](helpers.md)             | Auxiliary helper commands |
 |[Actigraphy](actigraphy.md)       | Multi-day actigraphy: circadian metrics and wake/sleep scoring |
-|[Experimental](exp.md)            | Experimental features, under heavy development / for internal use only |
+|[Experimental](exp.md)            | Commands at an early stage of development <span class="dev-tag dev-tag--alpha">Alpha</span> |
 
 ## All commands 
+
+Commands still in development are marked as follows:
+
+ - <span class="dev-tag dev-tag--alpha">Alpha</span> at an early stage, and not yet ready for general use
+
+ - <span class="dev-tag dev-tag--beta">Beta</span> can be used, but defaults, options and output may change
 
 __Summaries:__
 [`DESC`](summaries.md#desc): _simple EDF description,_
@@ -123,7 +129,6 @@ __Manipulations:__
 [`ROBUST-NORM`](manipulations.md#robust-norm): _robust normalization,_
 [`ROLLING-NORM`](manipulations.md#rolling-norm): _rolling-window normalization,_
 [`RECORD-SIZE`](manipulations.md#record-size): _change record size,_
-[`ALIGN`](manipulations.md#align): _align channels/records,_
 [`INSERT`](manipulations.md#insert): _align and splice signals from a secondary EDF, with clock-drift estimation,_
 [`EDF-MINUS`](manipulations.md#edf-minus): _convert EDF+ to EDF,_
 [`ANON`](manipulations.md#anon): _anonymize EDF,_
@@ -146,7 +151,7 @@ __Filters:__
 [`FILTER`](fir-filters.md#filter): _apply FIR,_
 [`FILTER-DESIGN`](fir-filters.md#filter-design): _FIR properties._
 __Artifacts:__
-[`QC`](artifacts.md#qc): _multi-domain PSG signal quality control,_
+[`QC`](artifacts.md#qc) <span class="dev-tag dev-tag--beta">Beta</span>: _multi-domain PSG signal quality control,_
 [`EDGER`](artifacts.md#edger): _identify leading/trailing noise,_
 [`CHEP-MASK`](artifacts.md#chep-mask): _CHannel/EPoch masking,_
 [`ARTIFACTS`](artifacts.md#artifacts): _bad EEG epochs,_
@@ -155,13 +160,13 @@ __Artifacts:__
 [`SUPPRESS-ECG`](artifacts.md#suppress-ecg): _correct ECG artifact,_
 [`ALTER`](artifacts.md#alter): _correct artifacts._
 __Physiological signal analysis:__
-[`HRV`](physio.md#hrv): _estimate heart-rate variability metrics from ECG,_
+[`HRV`](physio.md#hrv) <span class="dev-tag dev-tag--beta">Beta</span>: _estimate heart-rate variability metrics from ECG,_
 [`RAI`](physio.md#rai): _calculate the REM atonia index from chin EMG,_
-[`AROUSALS`](physio.md#arousals): _detect candidate sleep arousals from EEG and optional EMG (under development),_
-[`LM`](physio.md#lm): _detect leg movements and periodic leg movements, WASM 2016 (under development),_
-[`COMBINE-EMG`](physio.md#combine-emg): _build a single continuous EMG channel from 2+ candidates (under development),_
-[`DESAT`](physio.md#desat): _oxygen desaturation (SpO2) event detection,_
-[`RESP-LINK`](physio.md#resp-link): _link respiratory events to desaturation and arousal responses (under development),_
+[`AROUSALS`](physio.md#arousals) <span class="dev-tag dev-tag--beta">Beta</span>: _detect candidate sleep arousals from EEG and optional EMG,_
+[`LM`](physio.md#lm) <span class="dev-tag dev-tag--alpha">Alpha</span>: _detect leg movements and periodic leg movements, WASM 2016,_
+[`COMBINE-EMG`](physio.md#combine-emg) <span class="dev-tag dev-tag--alpha">Alpha</span>: _build a single continuous EMG channel from 2+ candidates,_
+[`DESAT`](physio.md#desat) <span class="dev-tag dev-tag--beta">Beta</span>: _oxygen desaturation (SpO2) event detection,_
+[`RESP-LINK`](physio.md#resp-link) <span class="dev-tag dev-tag--alpha">Alpha</span>: _link respiratory events to desaturation and arousal responses,_
 [`RESPBREATH`](physio.md#respbreath): _respiratory breath segmentation._
 __Hypnograms:__
 [`HYPNO`](hypnograms.md#hypno): _stage summaries,_
@@ -170,7 +175,7 @@ __Dynamics:__
 [`EPDYN`](dynamics.md#epdyn): _summarize epoch-level outputs by NREM cycles,_
 [`EVTDYN`](dynamics.md#evtdyn): _temporal dynamics of annotation events,_
 [`SIGDYN`](dynamics.md#sigdyn): _temporal dynamics of a signal,_
-[`DPP`](dynamics.md#dpp): _multiscale local features & dynamic phenotype projection (under development)._
+[`DPP`](dynamics.md#dpp) <span class="dev-tag dev-tag--alpha">Alpha</span>: _multiscale local features & dynamic phenotype projection._
 __SOAP:__
 [`SOAP`](soap.md#soap):	_single observation & probabilities,_
 [`REBASE`](soap.md#rebase): _change epoch length,_
@@ -219,8 +224,8 @@ __Interval-based:__
 [`Z-PEAKS`](intervals.md#z-peaks): _detect/cache peaks (Z method),_
 [`TLOCK`](intervals.md#tlock): _time-locked averaging,_
 [`S2C`](intervals.md#s2c): _signal-to-cycle annotation and summaries,_
-[`WAVEFORMS`](intervals.md#waveforms): _dump annotation-defined waveforms to binary shards (under development),_
-[`--waveforms`](intervals.md#-waveforms): _summarise dumped waveform shards (under development)._
+[`WAVEFORMS`](intervals.md#waveforms) <span class="dev-tag dev-tag--alpha">Alpha</span>: _dump annotation-defined waveforms to binary shards,_
+[`--waveforms`](intervals.md#-waveforms) <span class="dev-tag dev-tag--alpha">Alpha</span>: _summarise dumped waveform shards._
 __PSC:__
 [`--psc`](psc.md#-psc): _estimate components,_
 [`PSC`](psc.md#psc): _project new samples._
@@ -248,13 +253,13 @@ __Association:__
 [`CPT`](assoc.md#cpt): _association models._ 
 __Prediction:__
 [`PREDICT`](predict.md#predict): _prediction models,_
-[`ORT`](predict.md#ort): _run an ONNX Runtime model on signal windows (under development)._
+[`ORT`](predict.md#ort) <span class="dev-tag dev-tag--alpha">Alpha</span>: _run an ONNX Runtime model on signal windows._
 __Simulation:__
 [`SIMUL`](simul.md#simul): _simulate signals,_
 [`SIGGEN`](simul.md#siggen): _basic signal simulation._
 __Actigraphy:__
 [`DAYS`](actigraphy.md#days): _day and clock-time annotations,_
-[`ACTIG`](actigraphy.md#actig): _circadian metrics and wake/sleep scoring._
+[`ACTIG`](actigraphy.md#actig) <span class="dev-tag dev-tag--beta">Beta</span>: _circadian metrics and wake/sleep scoring._
 __Helpers:__
 [`--build`](helpers.md#-build): _build sample-lists,_
 [`--validate`](helpers.md#-validate): _validate files,_
@@ -268,9 +273,9 @@ __Helpers:__
 [`REPORT`](helpers.md#report): _control output visibility and emitted variables,_
 [`REQUIRES`](helpers.md#requires): _require a minimum Luna version._
 __Experimental:__
-[Various](exp.md): _misc. experimental commands,_
-[`ALIGN-EPOCHS`](exp.md#align-epochs): _align epochs between files,_
-[`ALIGN-ANNOTS`](exp.md#align-annots): _realign annotations given an ALIGN-EPOCHS solution,_
+[Various](exp.md) <span class="dev-tag dev-tag--alpha">Alpha</span>: _misc. experimental commands,_
+[`ALIGN-EPOCHS`](exp.md#align-epochs) <span class="dev-tag dev-tag--alpha">Alpha</span>: _align epochs between files,_
+[`ALIGN-ANNOTS`](exp.md#align-annots) <span class="dev-tag dev-tag--alpha">Alpha</span>: _realign annotations given an ALIGN-EPOCHS solution,_
 
 
 <!--
@@ -281,8 +286,6 @@ __Notes/to add: __
 FILE-MASK
 ANNOT-MASK?
 HB?
-SYNC?
-COVAR?
 ASYMM
 PREP-MASSOC
 PERI

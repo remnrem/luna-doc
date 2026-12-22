@@ -1103,15 +1103,6 @@ SELECT time1
 ```
 
 
-<h3>Parameters</h3>
-
-_to be completed_
-
-<h3>Output</h3>
-
-_to be completed_
-
-
 <h3>Example</h3>
 
 Here we generate a __toy__ POPS model based on just 3 individuals

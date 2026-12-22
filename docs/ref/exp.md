@@ -1,29 +1,29 @@
 # Experimental / Unsupported / Legacy functions
 
-!!! Danger "Warning"
-    This section should be considered as __nothing more than our
-    own internal notes and reminders on some features that are being
-    prototyped or are under very heavy development__, etc.  That is,
-    these are a) highly likely to change, b) will not necessarily use
-    Luna's standard [output mechanisms](outputs.md), c) may be
-    removed in future versions, and d) may be buggy, incomplete or
-    both.  Stay well clear! You've been warned!  Whereas some commands listed here will
-    (hopefully!) be elevated to be part of the main release, and more fully documented,
-    others may remain here or be removed in future releases.
+!!! alpha "Alpha"
+    The commands on this page are at an early stage of development and are not
+    yet ready for general use. Their options and output are likely to change,
+    their documentation may be incomplete, and some may be removed in future
+    releases.
 
 |Command |Description |	       
 |---|---|
-| [`ASYMM`](#asymm) | Lateralization indices |
-| [`A2C`](#a2c) | Annotation to cache entry |
-| [`L1OUT`](#l1out)    | Leave-one-out interpolation-based signal check |
-| [`FIP`](#fip)    | Frequency-interval plots | 
-| [`ALIGN-EPOCHS`](#align-epochs) | Align epochs between files |
-| [`ALIGN-ANNOTS`](#align-annots) | Realign annotations given an `ALIGN-EPOCHS` solution |
+| [`ASYMM`](#asymm) <span class="dev-tag dev-tag--alpha">Alpha</span> | Lateralization indices |
+| [`A2C`](#a2c) <span class="dev-tag dev-tag--alpha">Alpha</span> | Annotation to cache entry |
+| [`L1OUT`](#l1out) <span class="dev-tag dev-tag--alpha">Alpha</span>    | Leave-one-out interpolation-based signal check |
+| [`FIP`](#fip) <span class="dev-tag dev-tag--alpha">Alpha</span>    | Frequency-interval plots | 
+| [`ALIGN-EPOCHS`](#align-epochs) <span class="dev-tag dev-tag--alpha">Alpha</span> | Align epochs between files |
+| [`ALIGN-ANNOTS`](#align-annots) <span class="dev-tag dev-tag--alpha">Alpha</span> | Realign annotations given an `ALIGN-EPOCHS` solution |
 
 
 ## ASYMM
 
 _Evaluates (regional) signal asymmetries in specified metrics_
+
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
 
 `ASYMM` computes hemispheric lateralization indices from epoch-level power spectral
 density data, comparing left and right channel pairs across sleep stages and
@@ -36,7 +36,7 @@ by NREM–REM cycle, tests whether REM-stage asymmetry differs from flanking NRE
 asymmetry (via t-test and optionally a permutation test), and optionally reports
 asymmetry time-courses around NREM–REM transitions.
 
-Current implementation notes:
+Notes:
 
 - Requires a hypnogram to be present.
 - Outlier epochs (log₂(L/R) beyond ±2.0, or with values below 1e-8) are excluded.
@@ -118,13 +118,18 @@ Per-epoch output (option `epoch`, strata: `CHS` × `B`/`F` × `E`):
 
 _Writes an annotation to a set of cache entries_
 
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
+
 `A2C` (annotation-to-cache) converts annotation events into cached integer
 sample-point indices. It is primarily used to prepare time-locked event lists for
 downstream commands such as [`TLOCK`](intervals.md#tlock). For each annotation event, `A2C` reads a
 metadata field containing a time-point value, locates the nearest sample in a
 reference signal, and stores the resulting sample index in a named cache.
 
-Current implementation notes:
+Notes:
 
 - Either `sig` or `sr` must be given to establish the sample rate and time-point vector.
 - Annotation events whose metadata time-point falls outside the `diff` tolerance are silently skipped.
@@ -159,6 +164,11 @@ commands.
 
 _Leave-one-out interpolation-based signal check_
 
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
+
 `L1OUT` assesses the spatial consistency of EEG channels by leave-one-out
 cross-validation using surface spline interpolation. For each channel in turn, it
 withholds that channel and reconstructs it from the remaining channels using the
@@ -167,7 +177,7 @@ computes the Pearson correlation between the original and reconstructed signals 
 each epoch, yielding a per-channel, per-epoch measure of how well each electrode
 can be predicted from its neighbours.
 
-Current implementation notes:
+Notes:
 
 - Requires channel location information (CLOCS); default locations are used if none are attached.
 - All channels in `sig` must share the same sample rate.
@@ -195,6 +205,11 @@ Per-channel, per-epoch output (strata: `CH` × `E`):
 
 _Frequency-interval plots_
 
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
+
 `FIP` produces a two-dimensional frequency-by-time-interval representation of
 signal activity. It applies a continuous wavelet transform (CWT) across a range of
 frequencies, identifies contiguous above-threshold intervals in the resulting
@@ -205,7 +220,7 @@ length — useful for characterising the temporal structure of oscillatory burst
 
 As an alternative to CWT, `FIP` can operate on the signal envelope directly.
 
-Current implementation notes:
+Notes:
 
 - Intervals shorter than 2 × `t-upr` samples are ignored.
 - When `th=0` (default), all samples are treated as above threshold.
@@ -250,9 +265,12 @@ In `envelope` mode, `F` takes special values: `0` = original signal, `-1` = mini
 
 _Align epochs in a secondary EDF to the currently attached EDF_
 
-`ALIGN-EPOCHS` is implemented and callable, but it is still experimental and is
-not exposed through the standard `cmddefs` help system. The current
-implementation loads a second EDF, extracts the same named channels from both
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
+
+`ALIGN-EPOCHS` loads a second EDF, extracts the same named channels from both
 files, band-pass filters them to 1 to 20 Hz, robustly rescales each epoch, and
 then searches for the best matching epoch in the primary EDF for each epoch in
 the secondary EDF.
@@ -263,14 +281,12 @@ copying stages or annotations. The command is conservative: a match is accepted
 only when the best match is sufficiently better than the overall distribution of
 candidate distances and sufficiently better than the second-best match.
 
-Current implementation notes:
+Notes:
 
 - It requires the same channel labels to exist in both EDFs.
 - It requires effectively identical sample rates for those channels across files.
 - It writes a mapping solution as standard Luna output, but does not itself alter
   the current EDF.
-- There is code for ambiguity resolution, but it is currently disabled in the
-  implementation.
 
 <h3>Parameters</h3>
 
@@ -321,8 +337,12 @@ The resulting `E2 -> E1` mapping can then be passed to [`ALIGN-ANNOTS`](#align-a
 
 _Rebuild an annotation file in a new epoch space using an `ALIGN-EPOCHS` solution_
 
-`ALIGN-ANNOTS` is also implemented and callable, but remains experimental. It
-reads an `ALIGN-EPOCHS` solution file, interprets that as a mapping from epochs
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
+
+`ALIGN-ANNOTS` reads an `ALIGN-EPOCHS` solution file, interprets that as a mapping from epochs
 in the currently attached EDF to epochs in a reduced or realigned EDF, and then
 rewrites all annotation intervals accordingly.
 
@@ -332,7 +352,7 @@ The intended workflow is:
 2. Run `ALIGN-EPOCHS` against the reduced or shifted EDF and save the output.
 3. Run `ALIGN-ANNOTS` on the original EDF using that solution file.
 
-Current implementation notes:
+Notes:
 
 - It expects the `ALIGN-EPOCHS` solution file to have the specific seven-column
   header `ID E2 D E1 NEXT NEXT_E1 ORDERED`.

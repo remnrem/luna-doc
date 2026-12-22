@@ -11,8 +11,8 @@ This page covers commands for event-locked and interval-based analyses. [`OVERLA
 | [`Z-PEAKS`](#z-peaks) | Detect and cache signal peaks, alternative method | 
 | [`TLOCK`](#tlock) | Time-locked (e.g. peak-locked) signal averaging |
 | [`S2C`](#s2c) | Signal-to-cycle: segment oscillatory activity into cycle annotations |
-| [`WAVEFORMS`](#waveforms) | Dump annotation-defined waveforms to binary `.lwf` shards |
-| [`--waveforms`](#-waveforms) | Summarise a folder of dumped `.lwf` shards |
+| [`WAVEFORMS`](#waveforms) <span class="dev-tag dev-tag--alpha">Alpha</span> | Dump annotation-defined waveforms to binary `.lwf` shards |
+| [`--waveforms`](#-waveforms) <span class="dev-tag dev-tag--alpha">Alpha</span> | Summarise a folder of dumped `.lwf` shards |
 
 ## OVERLAP
 
@@ -915,14 +915,18 @@ destrat out.db +S2C -r SEED CYCLE -v T0_S T1_S
 
 _Dump annotation-defined waveforms to binary `.lwf` shards_
 
-!!! warning "Under development"
-    [`WAVEFORMS`](#waveforms) and [`--waveforms`](#-waveforms) are under
-    development: documentation is being written, but these commands are not
-    yet ready for general use and are highly likely to change (file format
-    and parameters).
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
 
 ## --waveforms
 
 _Summarise a folder of dumped `.lwf` shards_
 
-See [`WAVEFORMS`](#waveforms) above — under development.
+!!! alpha "Alpha"
+    This command is at an early stage of development and is not yet ready for
+    general use. Its options and output are likely to change, and its
+    documentation may be incomplete.
+
+See also [`WAVEFORMS`](#waveforms) above.

@@ -13,7 +13,7 @@ sequence is usually warranted for robust cleaning.
 
 | Command | Role | Description |
 |---|---|---|
-| [`QC`](#qc) | Broad assessment | Multi-domain PSG signal quality control |
+| [`QC`](#qc) <span class="dev-tag dev-tag--beta">Beta</span> | Broad assessment | Multi-domain PSG signal quality control |
 | [`EDGER`](#edger) | Structural cleaning | Flag likely artifactual leading/trailing intervals |
 | [`CHEP-MASK`](#chep-mask) | Detection | CHannel/EPoch (CHEP) outlier detection |
 | [`ARTIFACTS`](#artifacts) | Detection | Per-epoch Buckelmueller et al. (2006) artifact detection |
@@ -26,9 +26,9 @@ sequence is usually warranted for robust cleaning.
 
 _Multi-domain PSG signal quality control_
 
-!!! warning "Active development"
-    [`QC`](artifacts.md#qc) is under active development and expansion. Thresholds, defaults,
-    channel-domain coverage, and output details may still evolve.
+!!! beta "Beta"
+    This command can be used, but is still under active development. Its
+    defaults, options and output may change in future releases.
 
 [`QC`](artifacts.md#qc) performs automated signal quality assessment for standard PSG channels.
 It operates independently on up to six signal domains — respiratory effort
@@ -1155,10 +1155,6 @@ Frequency-specific polarity summary (strata: `CH` x `F`)
 | `DOWN_PSD` | Mean downward PSD (`d-mode` only) |
 | `UP_RELPSD` | Mean upward relative PSD (`d-mode` only) |
 | `DOWN_RELPSD` | Mean downward relative PSD (`d-mode` only) |
-
-Implementation note:
-
-- `cmddefs.cpp` declares `T_PSD`, but the current `polarity.cpp` path does not emit it.
 
 <h3>Example</h3>
 

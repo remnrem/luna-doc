@@ -819,7 +819,7 @@ Signals are mean-centered by subtracting either the whole-recording mean or, whe
 
 | Parameter | Example | Description |
 | --- | --- | --- |
-| `sig` | `C3,C4` | Signals to flip |
+| `sig` | `C3,C4` | Signals to mean-center |
 | `epoch` |  | Perform mean-centering epoch-by-epoch |
 
 <h3>Output</h3>
@@ -871,8 +871,8 @@ Signals are standardized using a robust normalization procedure that subtracts t
 
 | Parameter | Example | Description |
 | --- | --- | --- |
-| `sig` | `C3,C4` | Signals to flip |
-| `epoch` |  | Perform mean-centering epoch-by-epoch |
+| `sig` | `C3,C4` | Signals to normalize |
+| `epoch` |  | Normalize each epoch separately |
 | `center` | 'F' | Perform median-centering (default: true ) |
 | `scale` | 'F' | Perform rescaling (default: true ) |
 | `winsor` | 0.05 | Winsorize the signal, e.g at 5th percentile (default: none) |  
@@ -1302,37 +1302,21 @@ luna s.lst -s 'RECORD-SIZE dur=30 continue
                & RUN-POPS resolution=5 emit-pp ...'
 ```
 
-**What `continue` changes internally:**
+**Effects of `continue`:**
 
- - All EDF records are fully loaded from disk before restructuring, so there is no
-   risk of a subsequent lazy-read fetching data with the old record size.
+ - All EDF records are fully loaded from disk before restructuring, so
+   this can use more memory for large recordings.
 
- - The `tp` ↔ record maps are rebuilt to reflect the new structure.
-
- - If epochs were set prior to `RECORD-SIZE`, the entire epoch structure
-   (masks, epoch-to-record mappings, annotation-epoch mappings) is cleared and a
-   message is written to the log. You must re-run [`EPOCH`](epochs.md#epoch) before any
+ - If epochs were set prior to `RECORD-SIZE`, all epochs and
+   masks are cleared and a message is written to the log. You must re-run [`EPOCH`](epochs.md#epoch) before any
    epoch-dependent commands.
 
- - Annotation timestamps are stored in time-point units and are unaffected by the
-   record-size change.
+ - Annotation times are unaffected by the record-size change.
 
-!!! warning "Why `continue` is not yet the default"
-    The original design of `RECORD-SIZE` treated it as a strictly terminal
-    operation: restructure, write a new EDF, halt. This was the safe choice
-    because once the in-memory EDF is restructured it no longer matches the
-    on-disk file, and any naïve lazy-load of an unread record would silently
-    return garbage. The `continue` option is safe _now_ because `reset_record_size()`
-    force-loads every record before restructuring, closing that gap. However,
-    because this changes long-standing pipeline semantics — and because there may
-    be edge cases in downstream commands that still assume the in-memory and
-    on-disk representations are in sync — we are being conservative about making
-    `continue` the default. We expect it to become the default behaviour in a
-    future release once we have broader confidence that the full command set
-    behaves correctly in this mode. In the meantime, `continue` is available for
-    use in contexts where the write-then-halt pattern is genuinely inconvenient,
-    with the caveat that you should re-run `EPOCH` immediately after if your
-    script depends on epoch structure.
+!!! note "`continue` is not the default"
+    By default, `RECORD-SIZE` writes a new EDF and then stops. Use `continue` to
+    carry on with the restructured recording in the same script, and re-run
+    [`EPOCH`](epochs.md#epoch) immediately afterwards if later commands depend on epochs.
 
 
 <!---

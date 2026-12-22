@@ -42,6 +42,11 @@ Spectral coherence between channel pairs is estimated via Welch's overlapping-se
 |`spectrum` | `spectrum` | Output full cross-spectra coherence rather than just in frequency bands (delta, theta, etc) |
 |`epoch` | `epoch` |  A flag to output coherence statistics for per epoch as well as the whole signal |
 |`epoch-spectrum` | `epoch-spectrum` |  A flag to output full cross-spectra coherence statistics for each epoch/channel pair |
+|`min` | `min=0.5` | Lower frequency for spectra (default: no lower limit) |
+|`max` | `max=50` | Upper frequency for spectra (default 20) |
+|`segment-sec` | `segment-sec=4` | Welch segment length in seconds (default 4) |
+|`segment-inc` | `segment-inc=2` | Welch segment overlap in seconds (default 2; must be less than `segment-sec`) |
+|`hann` | `hann` | Use a Hann taper (default: 50% Tukey) |
 
 !!! warning
     If requesting the full `spectrum` and `epoch`-level analyses for a large number of channels, the output database may be __very large...__  In this case, you should use 
@@ -77,6 +82,9 @@ Full cross-spectra coherence (option: `spectrum`, strata: `F` x `CH1` x `CH2`)
 | [`COH`](cc.md#coh) | Magnitude-squared coherence | 
 | `ICOH` | Imaginary coherence | 
 | `LCOH` | Lagged coherence | 
+| `CSPEC` | Cross-spectrum magnitude (dB) | 
+| `RCOH` | Real part of the coherency (`RCOH` + i `ICOH` is the complex coherency) | 
+| `PHASE` | Cross-spectral phase, in radians (positive = `CH1` ahead) | 
 
 Coherence for power bands, per epoch (option: `epoch`, strata: `E` x `B` x `CH1` x `CH2`)  
 
@@ -93,7 +101,20 @@ Full cross-spectra, per epoch (option: `epoch` and `spectrum`, strata: `E` x `F`
 | [`COH`](cc.md#coh) | Magnitude-squared coherence | 
 | `ICOH` | Imaginary coherence | 
 | `LCOH` | Lagged coherence | 
+| `CSPEC` | Cross-spectrum magnitude (dB) | 
+| `RCOH` | Real part of the coherency (`RCOH` + i `ICOH` is the complex coherency) | 
+| `PHASE` | Cross-spectral phase, in radians (positive = `CH1` ahead) | 
 
+
+!!! hint "Cross-spectral phase"
+    If `CH2` is a copy of `CH1` delayed by &tau; seconds, `PHASE` = 2&pi;f&tau;: the slope of
+    `PHASE` across frequency is the time lag (as summarized by [`PSI`](#psi)), and a
+    non-zero intercept indicates a constant phase offset rather than a delay. To
+    average across individuals, average the complex coherency (`RCOH` and `ICOH`)
+    and then take its angle, rather than averaging `PHASE`. For slow series (e.g.
+    1-Hz power series from `PSD add=`), set `segment-sec` (and a smaller
+    `segment-inc`, the overlap) to match the frequency resolution needed, and use
+    `epoch` so that segments do not span gaps in masked data.
 
 <h3>Example</h3>
 
@@ -458,7 +479,7 @@ ch-spatial-weight=1
 
 _Calculates coupling and connectivity metrics_
 
-The [`CC`](cc.md#cc) command estimates cross-frequency coupling (currently
+The [`CC`](cc.md#cc) command uses complex Morlet wavelets to estimate cross-frequency coupling (currently
 [dPAC](https://pubmed.ncbi.nlm.nih.gov/26231622/)) and, for
 inter-channel connectivity, the weighted phase lag index
 ([wPLI](https://pubmed.ncbi.nlm.nih.gov/21276857/)). It implements a
@@ -513,7 +534,7 @@ frequencies above and below the center frequency will be captured).
 
 <h3>Methods</h3>
 
-Phase-amplitude coupling is estimated using the debiased phase-amplitude coupling (dPAC) metric, which corrects for the bias inherent in standard PAC estimators. Instantaneous phase and amplitude are extracted at specified center frequencies using complex Morlet wavelets parameterized by their time-domain full width at half maximum (FWHM). For each phase–amplitude frequency pair, dPAC is computed from the correlation between amplitude and a complex exponential of the phase, with a bias correction applied to account for the autocorrelation of the amplitude signal. Statistical inference is performed by time-shifting the amplitude time series to generate an empirical null distribution, and the observed metric is expressed as a z-score relative to this distribution. Between-channel connectivity is assessed using the weighted phase lag index (wPLI), which quantifies the consistent asymmetry of the imaginary component of the cross-spectrum and is robust to volume conduction of zero-lag sources. Both within-channel PAC and between-channel wPLI can be evaluated at grids of frequencies specified on linear or logarithmic scales.
+Phase-amplitude coupling is estimated using the debiased phase-amplitude coupling (dPAC) metric, which corrects for the bias inherent in standard PAC estimators. Instantaneous phase and amplitude are extracted at specified center frequencies using complex Morlet wavelets parameterized by their time-domain full width at half maximum (FWHM). For each phase–amplitude frequency pair, dPAC is computed from the correlation between amplitude and a complex exponential of the phase, with a bias correction applied to account for the autocorrelation of the amplitude signal. Statistical inference is performed by circularly time-shifting the amplitude time series within each epoch to generate an empirical null distribution. The observed metric is expressed as a z-score relative to this distribution, both per epoch and for the whole recording. For the whole recording, the observed statistic and each null replicate are formed from sums pooled over all epochs. Between-channel connectivity is assessed using the weighted phase lag index (wPLI), which quantifies the consistent asymmetry of the imaginary component of the cross-spectrum and is robust to volume conduction of zero-lag sources. Both within-channel PAC and between-channel wPLI can be evaluated at grids of frequencies specified on linear or logarithmic scales.
 
 <h3>Parameters</h3>
 
@@ -558,10 +579,25 @@ Whole-signal level metrics (strata: `CH1` x `CH2` x `F1` x `F2`)
 | ---- | ---- |
 | `CFC` | 0/1 for whether this metric is a cross-frequency contrast (i.e. `F1` != `F2`) |
 | `XCH` | 0/1 for whether this metric is a cross-channel contrast (i.e. `CH1` != `CH2` ) | 
-| `dPAC` | Debiased phase-amplitude coupling metric |
-| `dPAC_Z` | Empirical Z-score for `dPAC` based on time-shuffling |
-| `wPLI` | Weighted phase-lag index connectivity metric |
-| `wPLI_Z` | Empirical Z-score for `wPLI` based on time-shuffling |
+| `dPAC` | Debiased phase-amplitude coupling metric, pooled over all epochs |
+| `dPAC_Z` | Empirical Z-score for pooled `dPAC` versus the pooled time-shift null |
+| `wPLI` | Weighted phase-lag index connectivity metric, pooled over all epochs |
+| `wPLI_Z` | Empirical Z-score for pooled `wPLI` versus the pooled time-shift null |
+
+!!! note "Whole-recording versus epoch-level statistics"
+    The whole-recording values are not means of the epoch-level values.
+    For each test, Luna accumulates the sums that define the statistic over all
+    epochs, and computes the statistic once from those totals:
+    `dPAC = |Σ (exp(iφ) − m_e) · A²| / N`, where `m_e` is the mean phase vector of
+    epoch `e` and `N` is the total number of samples, and
+    `wPLI = |Σ Im(Sxy)| / Σ |Im(Sxy)|`. Each null replicate applies a random
+    circular shift within every epoch and is pooled in the same way. `dPAC_Z` and
+    `wPLI_Z` compare the observed pooled statistic with these pooled null
+    replicates, so they use all the data. In contrast, a mean of epoch-level
+    Z-scores does not grow with recording length. Because of this, pooled
+    whole-recording values can differ substantially from the average of the
+    epoch-level rows. In particular, `wPLI` from short epochs is biased upward,
+    and this bias largely disappears when pooled.
 
 Epoch-level metrics (strata: `E` x `CH1` x `CH2` x `F1` x `F2`)
 
@@ -613,139 +649,238 @@ index](http://doc.ml.tu-berlin.de/causality/) between pairs of
 channels, and provides a single-channel summary of net PSI (i.e.  net
 sender versus recipient).
 
-The command requires that channels have similar sampling rates.
+All channels must have the same sampling rate. At least two channels are
+required. With fewer, [`PSI`](cc.md#psi) produces no output.
 
 <h3>Methods</h3>
 
-The phase slope index (PSI; Nolte et al., 2008) is a directed connectivity measure that exploits the consistency of the phase slope of the cross-spectrum across a specified frequency band. The cross-spectrum is estimated from short overlapping segments using Welch's method. For each frequency bin within the band, the slope of the complex cross-spectrum is computed and summed; a positive total slope implies that signal propagates from the first to the second channel, while a negative slope implies the reverse direction. Net PSI per channel is derived by summing PSI over all channel pairs involving that channel, providing a scalar summary of whether each electrode is predominantly a sender or receiver of directed influence across the specified frequency range.
+The phase slope index (PSI; Nolte et al., 2008) is a directed connectivity
+measure based on how consistently the phase of the cross-spectrum changes
+across a frequency band.
+
+The data are split into non-overlapping blocks of `eplen` seconds (default 4 s).
+Any samples left over at the end are not used. Within each block, the
+cross-spectrum is estimated by Welch's method. Segments are `seglen` seconds long
+(default `eplen`/2), Hann-windowed and 50% overlapping. For each channel pair
+_i_, _j_ and each frequency band, raw PSI is
+
+```
+PSI_RAW(i,j) = Σ_f Im( conj(C_ij(f)) · C_ij(f+δf) )
+```
+
+where `C_ij` is the complex coherency and the sum runs over adjacent frequency
+bins within the band. **A positive `PSI(CH1,CH2)` means that `CH1` leads, or is
+the sender to, `CH2`.** A negative value means the reverse.
+
+The reported `PSI` is `PSI_RAW` divided by its jackknife standard deviation
+(`STD`), estimated by leaving out one `eplen` block at a time. This makes it a
+Z-like statistic: values beyond about ±2 are conventionally taken as evidence of
+directed flow.
+
+The channel-level (net) PSI is computed the same way, from the row sum
+`Σ_j PSI_RAW(i,j)`. A positive value means the channel is predominantly a sender
+in that band. Because the jackknife SD is computed for the sum itself, the net
+`PSI` is **not** the sum of the pairwise standardized `PSI` values.
+
+<h3>Frequency bands</h3>
+
+Specify the bands in one of three ways. Note that `w` means different things in
+the first and third forms.
+
+ - **`f` (and optionally `w`):** one or more centre frequencies, each giving a
+   band from `f-w` to `f+w`. Here `w` is a **half-width** (default `w=3`), so
+   `f=13.5 w=2.5` gives 11–16 Hz. Every `f-w` must be above 0 Hz.
+
+ - **`f-lwr` and `f-upr` only:** explicit bands. Use single values for one band,
+   or equal-length comma-delimited lists for several. For example,
+   `f-lwr=1,4,8 f-upr=4,8,12` gives 1–4, 4–8 and 8–12 Hz.
+
+ - **`f-lwr`, `f-upr`, `w` and `r`:** a sliding series of bands. Centre
+   frequencies run from `f-lwr` to `f-upr` in steps of `r` Hz, and each band is
+   `w` Hz **wide**, i.e. ±`w`/2 around its centre. Bands whose lower edge would
+   be at or below 0 Hz are skipped.
+
+If no band is given, a single band spanning all frequencies above DC up to the
+Nyquist frequency is used.
+
+Bands are mapped onto the discrete frequency bins of the `seglen` FFT. The `F`
+stratum is the midpoint of the first and last bins actually used, and `F1`,
+`F2` and `NF` report those bins. So with the default 2-second segments (0.5 Hz
+bins), a requested band edge such as 0.75 Hz will be rounded to a neighbouring
+bin.
 
 <h3>Parameters</h3>
 
-To set the frequency or frequencies at which to calculate PSI either:
+| Parameter | Example | Description |
+| --- | --- | --- |
+|`sig`|`sig=C3,C4,F3,F4` | Channels to analyse (required; all pairs) |
+|`f` | `f=10,12,15` | One or more centre frequencies (Hz) |
+|`w` | `w=2` | With `f`: band half-width (Hz; default 3). With `f-lwr`/`f-upr`/`r`: full band width (Hz) |
+|`f-lwr`| `f-lwr=1,4,8` | Lower band edge(s), or the first centre frequency when `r` is given |
+|`f-upr`| `f-upr=4,8,12` | Upper band edge(s), or the last centre frequency when `r` is given |
+|`r` | `r=1` | Step between centre frequencies (Hz), used with `f-lwr`, `f-upr` and `w` |
+|`epoch`| | Run PSI separately within each epoch and report epoch-level output |
 
- - specify `f` and `w` - one or more frequencies, for bands `f-w/2` to `f+w/2`
-
- - or specify `f-lwr`, `f-upr` only - for a band of lower to upper (or an equal range of comma-delimited values for each to give
-   a range of bands, e.g. `f-lwr=1,4,8` and `f-upr=4,8,12` implies three bands: 1-4 Hz, 4-8 Hz and 8-12 Hz)
-   
- - or specify `f-lwr`, `f-upr`, `w` and `r` - for a range of bands,
-   from `f` equalling `f-lwr` up to `f-upr`, in steps of `r` Hz; for
-   each frequency, the window of `w` spanning the center frequency is
-   constructed
-
+Secondary parameters:
 
 | Parameter | Example | Description |
 | --- | --- | --- |
-|`sig`|`sig=C3,C4` | An optional parameter, to specify which channels to calculate PSI |
-|`epoch`| | Report epoch-level (e.g. 30-second epoch) output |
-|`f-lwr`| `f-lwr=3` | Consider frequencies from `f-lwr` to `f-upr` (as a band, or in steps of `r` ) |
-|`f` | `f=10,12,15` | One or more frequencies to test (Hz) |
-|`w` | `w=5` | Window around each center frequency (Hz) in which to calculate PSI |
-
-Secondary parameters are:
-
-| Parameter | Example | Description |
-| --- | --- | --- |
-|`eplen` | `eplen=5` | PSI sub-epoch length (default 4 seconds) |
-|`seglen` | `seglen=2.5` | Segment length (with 50% overlap) within each sub-epoch |
-|`cache-metrics` | `cache-metrics=c1` | Cache PSI, e.g. for use with [`PSC`](psc.md#psc) |
-
-<h6>Cache options</h6>
-
-| Parameter | Example | Description |
-| --- | --- | --- |
-|`cache-metrics` | `cache-metrics=c1`  | Cache net and pairwise [`PSC`](psc.md#psc) (e.g. for [`PSC`](psc.md#psc)) |
+|`eplen` | `eplen=5` | Block length (seconds) for cross-spectra and the jackknife (default 4) |
+|`seglen` | `seglen=2.5` | Welch segment length (seconds; default `eplen`/2), 50% overlap |
+|`double-entry` | `double-entry=T` | Report pairwise PSI for both `CH1,CH2` and `CH2,CH1` (default: only once per pair, as listed in `sig`) |
+|`verbose` | | Also report `PSI_RAW` and `STD`, plus `APSI`, `APSI_RAW` and `ASTD` at the channel level |
+|`dynam` | | Summarise epoch-level PSI dynamics across the night (implies `epoch`; see [`EPDYN`](dynamics.md#epdyn)) |
 
 <h3>Output</h3>
 
-Analysis parameter output (strata: `F` )
+Analysis parameter output (strata: `F`; not produced with `epoch`)
 
 | Variable | Description |
 | ---- | ---- |
-| `F1` | Lower frequency |
-| `F2` | Higher frequency |
-| `NF` | Number of frequency bins |
+| `F1` | Lowest frequency bin in the band (Hz) |
+| `F2` | Highest frequency bin in the band (Hz) |
+| `NF` | Number of frequency bins in the band |
 
-
-Channel-level output (strata: `CH` )
-
-| Variable | Description |
-| ---- | ---- |
-| [`PSI`](cc.md#psi) | Net PSI (standardized) for this channel |
-
-Channel pair output (strata: `CH1` x `CH2`)
+Channel-level output (strata: `F` x `CH`)
 
 | Variable | Description |
 | ---- | ---- |
-| [`PSI`](cc.md#psi) | Standardized PSI for this channel pair |
-| `PSI_RAW` | Raw PSI |
-| `STD` | Standard deviation of PSI |
+| [`PSI`](cc.md#psi) | Net PSI for this channel (`PSI_RAW` / `STD`); positive means net sender |
+| `PSI_RAW` | Raw net PSI (option: `verbose`) |
+| `STD` | Jackknife SD of raw net PSI (option: `verbose`) |
+| `APSI` | Standardized sum of absolute pairwise PSI, i.e. directed involvement regardless of direction (option: `verbose`) |
+| `APSI_RAW` | Raw sum of absolute pairwise PSI (option: `verbose`) |
+| `ASTD` | Jackknife SD of `APSI_RAW` (option: `verbose`) |
 
-
-Channel-level output (option: `epoch`, strata: `E` x `CH` )
-
-| Variable | Description |
-| ---- | ---- |
-| [`PSI`](cc.md#psi) | Net PSI (standardized) for this channel |
-
-Channel pair output (option: `epoch`, strata: `E` x `CH1` x `CH2`)
+Channel-pair output (strata: `F` x `CH1` x `CH2`)
 
 | Variable | Description |
 | ---- | ---- |
-| [`PSI`](cc.md#psi) | Standardized PSI for this channel pair |
-| `PSI_RAW` | Raw PSI |
-| `STD` | Standard deviation of PSI |
+| [`PSI`](cc.md#psi) | Standardized PSI; positive means `CH1` leads `CH2` |
+| `PSI_RAW` | Raw PSI (option: `verbose`) |
+| `STD` | Jackknife SD of raw PSI (option: `verbose`) |
+
+With `epoch`, the channel-level and channel-pair tables are written per epoch
+(strata: `E` x `F` x `CH` and `E` x `F` x `CH1` x `CH2`). Each epoch is analysed
+independently, so it must contain at least two `eplen` blocks for the jackknife.
+With the default `eplen=4`, 30-second epochs give seven blocks.
 
 <h3>Example</h3>
 
-See the [walk-through](https://zzz-luna.org/luna-walkthrough/p5/conn) for an example application of [`PSI`](cc.md#psi).
+Slow-oscillation band (0.5–1.5 Hz) PSI across four midline channels during N2:
+
+```
+luna s.lst -o out.db -s 'MASK ifnot=N2 & RE & PSI sig=FZ,CZ,PZ,OZ f=1 w=0.5'
+destrat out.db +PSI -r F CH1 CH2
+destrat out.db +PSI -r F CH
+```
+
+Here, positive `PSI` for (`FZ`,`CZ`), (`FZ`,`PZ`) and (`CZ`,`PZ`) would indicate
+anterior-to-posterior flow in the slow-oscillation band, as expected for
+travelling slow waves. Zero-lag measures such as [`XCORR`](cc.md#xcorr) or
+[`COH`](cc.md#coh) cannot detect this.
+
+See also the [walk-through](https://zzz-luna.org/luna-walkthrough/p5/conn) for another application of [`PSI`](cc.md#psi).
 
 ## XCORR
 
 _Efficient cross-correlation analysis_
 
-This command computes pairwise cross-correlations between signals
-using the FFT.  All channels must have similar sample rates.  This can
-be performed either epoch-wise, or on the whole signal.  It computes
-correlations for a window of a fixed number of seconds _w_, optionally
-with an offset _c_ (i.e. to find the maximum correlation of alignments
-from _c-w_ to _c+w_ seconds.
+This command computes pairwise cross-correlation functions between signals using
+the FFT, and estimates the lag (delay) between each pair of channels. All
+channels must have the same sampling rate, and at least two are required.
+
+[`XCORR`](cc.md#xcorr) always works epoch by epoch: one cross-correlation per
+epoch, using the current epochs (30-second epochs by default). The `epoch`
+option only controls whether per-epoch results are also written. The
+whole-recording results summarise across epochs.
 
 <h3>Methods</h3>
 
-Pairwise cross-correlation functions are computed efficiently via the convolution theorem: the FFT of each signal is taken, the element-wise product of one spectrum with the complex conjugate of the other is computed, and the inverse FFT yields the full cross-correlation sequence. For a specified lag window, the lag at which the cross-correlation is maximized is reported as the estimated delay between the two channels. Epoch-wise execution repeats this process independently for each epoch, and the epoch-level delay estimates are summarized by their mean and median across epochs.
+For each epoch and channel pair, the full linear cross-correlation function is
+computed with the convolution theorem. The signals are zero-padded, transformed
+by FFT, multiplied (one by the conjugate of the other) and inverse-transformed:
+
+```
+XC(k) = Σ_n CH2[n+k] · CH1[n]
+```
+
+This is the **raw sum of cross-products**. The signals are not mean-centred and
+the result is not normalized, so `XCORR` values are not correlation
+coefficients. They scale with signal amplitude (units µV²) and with epoch
+length. Use them to compare lags within a pair, not to compare across pairs or
+recordings.
+
+The delay is the lag with the largest **absolute** cross-correlation, searched
+over `c-w` to `c+w` seconds. Because it uses the absolute value, a strong
+anti-correlation (for example, from opposite polarity) can also define the
+delay.
+
+**A positive delay means `CH1` leads `CH2`**, i.e. `CH2` matches `CH1` as it
+was _k_ samples earlier. This is the same convention as [`PSI`](cc.md#psi),
+where positive values mean `CH1` is the sender. Whole-recording rows are written
+for both orderings of each pair, with opposite signs.
+
+Two kinds of whole-recording delay are reported:
+
+ - **`D_MN`/`D_MD` (and `S_MN`/`S_MD`):** the mean and median of the per-epoch
+   delays. The median is usually the more robust of the two.
+ - **`D` (and `S`):** the peak of the cross-correlation function averaged over
+   epochs.
+
+!!! hint "Set `w`"
+    By default (`w=0`) there is no lag limit. Every possible lag within the
+    epoch is searched (up to ±30 s for 30-second epochs), and `c` is ignored.
+    Occasional distant peaks can then distort the per-epoch delays, especially
+    `D_MN`. With `verbose`, every lag is written. In practice, set `w` to a
+    physiologically plausible maximum lag, e.g. `w=0.1` for EEG channel pairs.
 
 <h3>Parameters</h3>
 
-| Parameter | Description |
-| --- | --- |
-| `sig` | Restrict analysis to these channels (at least two required) |
-| `epoch` | Epoch-wise analysis |
-| `w` | Optionally, maximum shift/window size to consider (seconds) |
-| `c` | Optionally, offset to add (see above) (seconds) | 
-| `verbose` | Give verbose output |
+| Parameter | Example | Description |
+| --- | --- | --- |
+| `sig` | `sig=C3,C4,F3,F4` | Channels to analyse (required; at least two) |
+| `w` | `w=0.1` | Maximum lag (seconds) either side of `c` to search for the delay (default 0, meaning no limit) |
+| `c` | `c=0.5` | Centre of the lag search window (seconds; default 0), i.e. search from `c-w` to `c+w`; positive means `CH1` leads. Ignored if `w=0` |
+| `epoch` | | Also write per-epoch delays |
+| `verbose` | | Also write the epoch-averaged cross-correlation function at each lag |
 
 <h3>Output</h3>
 
-Pairwise channel measures for whole recording (option: `epoch`; strata: `CH1` x `CH2`):
+Whole-recording pairwise delays (strata: `CH1` x `CH2`, both orderings):
 
 | Variable | Description |
 | --- | --- |
-| `D_MN` | Mean delay over epochs (seconds) |
-| `D_MD` | Median delay over epochs (seconds) |
-| `S_MN` | Mean delay over epochs (samples) |
-| `S_MD` | Median delay over epochs (samples) |
-| `D` | Delay based on average of lagged XCs (seconds) |
-| `S` | Delay based on average of lagged XCs (samples) |
+| `D_MN` | Mean of per-epoch delays (seconds; positive means `CH1` leads `CH2`) |
+| `D_MD` | Median of per-epoch delays (seconds) |
+| `S_MN` | Mean of per-epoch delays (samples) |
+| `S_MD` | Median of per-epoch delays (samples) |
+| `D` | Delay at the peak of the epoch-averaged cross-correlation (seconds) |
+| `S` | Delay at the peak of the epoch-averaged cross-correlation (samples) |
 
-Pairwise cross-correlations for a given sample delay `D` (option:
-`verbose`; strata: `D` x `CH1` x `CH2`):
+Lag-wise cross-correlation function (option: `verbose`; strata: `CH1` x `CH2` x `D`, where `D` is the lag in samples):
 
 | Variable | Description |
 | --- | --- |
-| `T` | Lag in seconds |
-| `XC` | Cross-correlation |
+| `T` | Lag (seconds) |
+| `XCORR` | Raw cross-correlation (sum of cross-products) at this lag, averaged over epochs |
 
+Per-epoch delays (option: `epoch`; strata: `E` x `CH1` x `CH2`, one ordering per pair):
+
+| Variable | Description |
+| --- | --- |
+| `D` | Delay for this epoch (seconds; positive means `CH1` leads `CH2`) |
+
+<h3>Example</h3>
+
+```
+luna s.lst -o out.db -s 'MASK ifnot=N2 & RE & XCORR sig=FZ,CZ,PZ,OZ w=0.1'
+destrat out.db +XCORR -r CH1 CH2
+```
+
+For channels sharing a common reference, delays are typically zero or one
+sample. For directed lead–lag estimates within a frequency band, see
+[`PSI`](cc.md#psi) or [`IPC`](cc.md#ipc) with `w`.
 
 ## MI
 
@@ -823,52 +958,6 @@ Output for permutation test (option: `permute`)
 | `Z`     | Z-statistic |
 
 
-
-<!--
-## TSYNC
-
-_Cross-correlation and phase delay_
-
-__This function is now redundant - use [`XCORR`](cc.md#xcorr) instead__
-
-Estimate the cross-correlation between two signals, within a window of _W_ seconds, and
-report the estimated phase delay (in seconds) based on the maximal cross-correlation in
-that time window.
-
-<h3>Options</h3>
-
-| Parameter | Example | Description |
-| ---- | ----- | ----- |
-| `sig` | `sig=C3,C4,F3,F4` | Optionally specify channels (default is to include all) |
-| `w` | `w=0.5` | Required time window (seconds) |
-| `verbose` | | Verbose output |
-| `epoch` | | Epoch-level output |
-
-<h3>Output</h3>
-
-Channel-pair output (strata: `CH1` x `CH2`)
-
-| Variable | Description |
-| ---- | ---- |
-| `S` | Phase delay based on cross-correlation |
-
-
-Channel-pair output (option: `verbose`, strata: `D` x `CH1` x `CH2`)
-
-| Variable | Description |
-| ---- | ---- |
-| [`XCORR`](cc.md#xcorr) | Estimated cross-correlation for this delay |
-
-Epoch-level channel-pair output (option: `epoch`, strata: `CH1` x `CH2`)
-
-| Variable | Description |
-| ---- | ---- |
-| `S` | Phase delay based on cross-correlation |
--->
-
-
-
-
 ## GP
 
 _Granger-style directed predictability analysis_
@@ -919,22 +1008,43 @@ Directed predictability between channel pairs is assessed using a Granger-style 
 | `sig` | `sig=C3,C4,F3,F4` | Required list of signals to analyse, all pairwise |
 | `w` | `w=500` | Analysis window length in milliseconds within each epoch |
 | `order` | `order=50` | Autoregressive model order in milliseconds |
-| `bic` | `bic=20` | Evaluate BIC for AR orders `1..bic` and report the best score |
+| `bic` | `bic=20` | Maximum AR order searched by BIC, in samples |
+| `bic-ms` | `bic-ms=100` | Maximum AR order searched by BIC, in milliseconds, rounded to the nearest sample. Use either `bic` or `bic-ms`. |
 | `f` | `f=1,25,20` | Linear frequency grid as lower,upper,count |
 | `f-log` | `f-log=1,25,20` | Log-spaced frequency grid as lower,upper,count |
+| `reverse` | `reverse` | Fit the models to time-reversed data within each epoch (see below) |
+
+!!! hint "Time-reversed GP"
+    Instantaneous (zero-lag) mixing, such as volume conduction, a shared reference or
+    series derived from the same spectrum, together with unequal noise levels, can make
+    Granger-style measures show a spurious direction. With `reverse`, the data in each
+    epoch are reversed in time before fitting. A genuine directed effect then swaps
+    direction (`X2Y` and `Y2X` exchange roles), whereas an asymmetry produced by mixing or
+    SNR does not (Haufe et al., 2013, _NeuroImage_). Run GP twice, with and without
+    `reverse` (e.g. using [`TAG`](summaries.md#tag) to label the runs), and use the
+    difference `(X2Y − Y2X) − (X2Y_rev − Y2X_rev)`: values with the same sign as
+    `X2Y − Y2X` support a genuine effect, and values near zero suggest an artefact.
 
 !!! note
     [`GP`](cc.md#gp) requires that all analysed channels have the same sampling rate.
+
+!!! hint "Checking frequency-resolved output"
+    The spectral values are a decomposition of the time-domain measure: averaged
+    over a grid spanning 0 Hz to Nyquist, `X2Y` and `Y2X` should be close to the
+    time-domain values. For slow derived series (e.g. 1-Hz power series from
+    `PSD add=`), remember that `w` and `order` are in milliseconds: at 1 Hz,
+    `w=256000 order=10000` means 256-sample windows and a 10-sample (10 s) model order.
 
 !!! note
     `w` and `order` are specified in milliseconds but converted to whole sample
     counts internally using the current sampling rate.
 
-!!! warning
-    The `bic` option only reports the minimum BIC score across candidate model
-    orders. It does **not** automatically refit the main `Y2X` / `X2Y`
-    estimates using that best order; the main estimates always use the `order`
-    value you supplied.
+!!! note "Checking model order with BIC"
+    GP searches from order 1 through the specified maximum. The maximum must
+    be shorter than the analysis window in samples. The search fits one
+    additional bivariate model per candidate order, channel pair and epoch,
+    so it is intended as a one-off check when choosing `order`. The `X2Y`
+    and `Y2X` estimates always use the supplied `order`.
 
 !!! warning
     [`GP`](cc.md#gp) assumes that each epoch can be partitioned into one or more complete
@@ -950,7 +1060,9 @@ Epoch-level time-domain output (strata: `CH1 × CH2 × E`)
 | ---- | ---- |
 | `Y2X` | Directed predictability from `CH2` to `CH1` |
 | `X2Y` | Directed predictability from `CH1` to `CH2` |
-| `BIC` | Best BIC score over candidate orders `1..bic` if `bic` was requested |
+| `BIC` | Minimum BIC score with `bic` or `bic-ms` |
+| `BIC_ORDER` | Order attaining the minimum BIC, in samples |
+| `BIC_ORDER_MS` | Order attaining the minimum BIC, in milliseconds |
 
 Epoch-level frequency-resolved output with `f` or `f-log` (strata: `CH1 × CH2 × E × F`)
 
@@ -959,12 +1071,19 @@ Epoch-level frequency-resolved output with `f` or `f-log` (strata: `CH1 × CH2 �
 | `Y2X` | Frequency-domain predictability from `CH2` to `CH1` at frequency `F` |
 | `X2Y` | Frequency-domain predictability from `CH1` to `CH2` at frequency `F` |
 
-Cross-epoch mean time-domain output (strata: `CH1 × CH2`)
+Cross-epoch time-domain output (strata: `CH1 × CH2`)
 
 | Variable | Description |
 | ---- | ---- |
 | `Y2X` | Mean epoch-level directed predictability from `CH2` to `CH1` |
 | `X2Y` | Mean epoch-level directed predictability from `CH1` to `CH2` |
+| `BIC_ORDER_MN` | Mean of the epoch-level BIC-selected orders, in samples |
+| `BIC_ORDER_MD` | Median of the epoch-level BIC-selected orders, in samples |
+| `BIC_ORDER_MS_MN` | Mean of the epoch-level BIC-selected orders, in milliseconds |
+| `BIC_ORDER_MS_MD` | Median of the epoch-level BIC-selected orders, in milliseconds |
+
+The BIC summaries are available with `bic` or `bic-ms` and use the epochs
+included in the analysis.
 
 Cross-epoch mean frequency-resolved output with `f` or `f-log` (strata: `CH1 × CH2 × F`)
 
@@ -1010,8 +1129,7 @@ Hilbert-based analytic signals. For each sample point it forms the instantaneous
 phase difference Δφ between the two channels and summarises it across the recording
 with several metrics: signed IPC, weighted IPC, phase-locking value, circular mean
 phase offset, and the fraction of samples that are in-phase. With `w`, [`IPC`](cc.md#ipc) also
-emits the same summaries over a lag window, replacing the old time-lag Hilbert
-role of `TSYNC`.
+emits the same summaries over a lag window.
 
 [`IPC`](cc.md#ipc) is intended for narrowband analytic signals, not raw broadband data. In
 practice this means running [`HILBERT`](power-spectra.md#hilbert) first on the

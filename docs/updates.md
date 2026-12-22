@@ -6,6 +6,20 @@ Current stable version: __v1.9.0__ (main [downloads](download/index.md) page)
 
 ## v2.0.0 (unreleased)
 
+- `GP bic=` reports the minimum BIC with decimal precision and the selected
+  model order per epoch, plus its mean and median across epochs for each
+  channel pair. Orders are reported in samples and milliseconds. Use
+  `bic-ms=` to specify the search limit in milliseconds.
+  [GP](ref/cc.md#gp)
+
+- `COH spectrum` reports the real part of the coherency (`RCOH`) and the
+  cross-spectral phase (`PHASE`, radians; positive = `CH1` ahead) for each
+  frequency. Together with `ICOH`, these give the complex coherency, so phase
+  spectra can be formed and averaged across individuals: the slope of the phase
+  across frequency gives the time lag, and a constant offset indicates a phase
+  shift rather than a delay. The `segment-sec`, `segment-inc` (segment
+  overlap), `min` and `hann` options are now documented.
+  [COH](ref/cc.md#coh)
 - Added `workers=N` to the Luna CLI for multi-core sample-list processing.
   Workers write numbered databases or text tables and the main process
   reports progress.
@@ -17,6 +31,52 @@ Current stable version: __v1.9.0__ (main [downloads](download/index.md) page)
   It also reports how much metadata variation is explained by phase.
   Both outputs work with `nreps=0`. [PCOUPL](ref/power-spectra.md#pcoupl)
 - Slow-wave annotations include their duration in seconds as `dur`.
+- `TSYNC` has been removed. Use [`XCORR`](ref/cc.md#xcorr) for
+  cross-correlation delays, or [`IPC`](ref/cc.md#ipc) with `w=` for lagged
+  Hilbert phase synchrony.
+- `SYNC` (multichannel Kuramoto order parameter) has been removed. Use
+  pairwise [`IPC`](ref/cc.md#ipc) or [`CC`](ref/cc.md#cc) `xch` for phase
+  synchrony.
+- `CC` whole-recording `dPAC`, `dPAC_Z`, `wPLI` and `wPLI_Z` are now pooled
+  over epochs rather than averaged per epoch. The statistic is formed from sums
+  accumulated over all epochs, and the Z-score is against a null pooled the same
+  way, so whole-night Z-scores now reflect all the data. Epoch-level output is
+  unchanged. [CC](ref/cc.md#cc)
+- `CC` is now wavelet-only. The undocumented `hilbert` option (with `lwr`,
+  `upr`, `w`, `ripple` and `tw`) has been removed; it never produced output.
+  Use `fc`/`fwhm` or `fc-range`/`fwhm-range` with `num`. [CC](ref/cc.md#cc)
+- `XCORR` **sign convention reversed**: a positive delay (`D`, `S`, `D_MN`,
+  `D_MD`, per-epoch `D`) now means `CH1` leads `CH2`, matching
+  [`PSI`](ref/cc.md#psi). The lag axis (`D`/`T` with `verbose`) and `c` follow
+  the same convention. Earlier results have the opposite sign.
+  [XCORR](ref/cc.md#xcorr)
+- `XCORR` with `w=0` (the default) now consistently means no lag limit.
+  Previously, the epoch-averaged delay (`D`, `S`) and `verbose` output kept only
+  lag `c`, so `D` and `S` were always 0 unless `w` was set.
+- **`GP` fix (frequency-resolved output):** the spectral Granger values (`X2Y`
+  and `Y2X` by frequency, `F` strata) were wrong. The profiles were distorted
+  (e.g. spurious large values near Nyquist), and the whole-recording spectral
+  `Y2X` also carried over values from earlier `GP` commands and individuals in
+  the same run. Re-run any frequency-resolved `GP` analyses. Time-domain `X2Y`
+  and `Y2X` (no `F` stratum) were not affected. As a check, the average of the
+  spectral values over 0 Hz to Nyquist should now be close to the time-domain
+  value. [GP](ref/cc.md#gp)
+- **`PSI` fix:** each frequency band was computed from FFT bins one bin lower
+  than requested and reported, i.e. shifted down by 1/`seglen` Hz (0.5 Hz with
+  2-s segments). The reported `F`, `F1` and `F2` were correct; the data used were not.
+  A band starting at the lowest non-zero bin, or the default all-frequency band,
+  also included the DC bin (and the default band dropped the highest bin). All
+  `PSI` values change, so earlier results should be re-run. `DPP`, which uses the same
+  PSI code, is affected in the same way. [PSI](ref/cc.md#psi)
+- `GP reverse` fits the models to time-reversed data, giving a test of whether
+  the direction is genuine or comes from zero-lag mixing (time-reversed Granger causality).
+  `GP` now also logs a message when fewer than two signals match, rather than
+  returning silently. [GP](ref/cc.md#gp)
+- `ROBUST-NORM` help text corrected: `winsor=` is the proportion clipped from
+  each tail (e.g. `winsor=0.005`), not a threshold in SD units. Winsorizing and
+  `second-norm` are off unless requested; median-centering and scaling are on
+  unless `simple-demean` is given. Behaviour is unchanged.
+  [ROBUST-NORM](ref/manipulations.md#robust-norm)
 
 
 ## v1.9.0 (02-December-2026)
