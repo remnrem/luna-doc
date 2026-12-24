@@ -636,8 +636,10 @@ Use the table labels returned by `fetch_tbls()` when calling
 
 Instance methods `i$hypno()`, `i$psd()`, and `i$spec()` run the needed
 commands and draw the result. Module helpers `lp$hypno()`,
-`lp$hypno_density()`, `lp$psd()`, `lp$spec()`, and `lp$topo_heat()` plot
-existing R data. See [plotting](viz.md) for signatures and examples.
+`lp$hypno_density()`, `lp$psd()`, `lp$spec()`, `lp$topo_heat()`,
+`lp$heatmap()` and `lp$topo_xy()` plot existing R data, and `lp$turbo()`
+and `lp$outliers()` help prepare it. See [plotting](viz.md) for
+signatures and examples.
 
 ## Accessing lunapi directly
 
@@ -718,6 +720,7 @@ those functions are not exported by 1.9.0.
 | <span id="lreset"></span>`lreset()` | Use `p$clear_vars()` for variables, or `p$reinit()` for a full engine reset; `p$reset()` only clears the error flag |
 | <span id="llog"></span>`llog(0)` | `p$silence(TRUE)` |
 | <span id="lstgcols"></span>`lstgcols(stages)` | `lp$stgcol(stages)` |
+| <span id="loutliers"></span>`outliers(x)` | `lp$outliers(x)` (lunaR later than 1.9.0); see [plotting](viz.md#outliers) |
 | <span id="literate"></span>`literate(...)` | Apply an R function to `i$slices(...)` with `lapply()` or `vapply()` |
 | <span id="lbands"></span>`lbands(...)` | Use shared Luna filter commands and extract the resulting signals |
 | <span id="lsanitize"></span>`lsanitize(...)` | Use the labels returned by `chs()`, `annots()`, and `strata()`; configure label handling through Luna variables |

@@ -166,6 +166,51 @@ head(xy)
 Unmatched channels are omitted; no matching channels produces an error.
 Supply `topo` for a montage with other labels or locations.
 
+## Per-channel and epoch plots
+
+These R-only helpers have no lunapi equivalent. They replace the old
+`lturbo()`, `lheatmap()`, `ltopo.xy()` and `outliers()` functions, and
+need a lunaR version later than 1.9.0 (install from GitHub with
+`pak::pak("remnrem/lunaR")`).
+
+They take plain vectors, typically columns of an output table with one
+row per channel and epoch. Here `d` holds epoch-level `SIGSTATS` output
+for one individual:
+
+```r
+d <- p$table("SIGSTATS", "CH_E")
+d <- d[d$ID == "F06", ]
+d$H1 <- log(d$H1)
+
+# epoch (x) by channel (y) heatmap
+lp$heatmap(d$E, d$CH, d$H1)
+
+# one small epoch-by-value plot per channel, placed by scalp position,
+# with points colored by value
+lp$topo_xy(d$CH, d$E, d$H1, z = d$H1, pch = 20, cex = 0.2,
+           col = lp$turbo(100), xlab = "Epoch", ylab = "log(H1)")
+```
+
+`lp$heatmap()` draws one cell per `x`/`y` combination; cells without
+data are left blank. Rows are sorted by `y` (alphabetically for channel
+labels). Use `win` to clip extreme values (e.g. `win = 0.05`),
+`zlim` to fix the color range, and `xlines`/`ylines` to add reference
+lines at values of `x` or `y`.
+
+`lp$topo_xy()` places each channel's plot using the standard 64-channel
+coordinates (or `topo`, a data frame with `CH`, `X`, `Y`). Without `z`
+and `pch` it draws lines, e.g. a spectrum per channel with the default
+`xlab = "Frequency (Hz)"`. With `z`, `pch` must be set and `col` must be
+a 100-color palette. A scale key in the lower right shows the shared x
+and y ranges.
+
+| Function | Use |
+| --- | --- |
+| `lp$turbo(n = 100)` | The turbo color palette, e.g. `barplot(x, col = lp$turbo(100))` |
+| `lp$outliers(x, m, sdev, t = 3, inc = NULL)` | Returns `x` with values more than `t` SDs from the mean set to `NA`; with `inc`, also sets `NA` where `inc` is `FALSE` and computes the mean and SD from the included values only |
+| `lp$heatmap(x, y, z, ...)` | Grid of `z` by `x` (columns) and `y` (rows) |
+| `lp$topo_xy(chs, x, y, z = NULL, ...)` | Per-channel x/y plots laid out by scalp position |
+
 ## Saving plots
 
 Plots appear on the current R graphics device. In RStudio, use the
@@ -200,18 +245,32 @@ lp$topo_heat(chs, z, ths = NULL, th = 0.05, topo = NULL, lmts = NULL,
 lp$default_xy()
 lp$stgcol(ss)
 lp$stgn(ss)
+
+lp$turbo(n = 100)
+lp$outliers(x, m = NULL, sdev = NULL, t = 3, inc = NULL)
+lp$heatmap(x, y, z, col = lp$turbo(100), main = "", zlim = NULL,
+           win = NULL, xlines = NULL, ylines = NULL, useRaster = TRUE)
+lp$topo_xy(chs, x, y, z = NULL, zlim = NULL, f = NULL, ysymm = FALSE,
+           sz = 0.08, col = "black", lwd = 0.5, xline = numeric(),
+           yline = numeric(), pch = NA, cex = 1, ylim = NULL,
+           xlab = "Frequency (Hz)", ylab = "log(power)", title = "",
+           topo = NULL)
 ```
 
 ## Moving from old R plots
 
-These old plotting functions are not exported by 1.9.0. Use the new
-helpers or draw plots directly from R data frames:
+These old plotting functions are not exported by lunaR 1.9.0. Use the
+new helpers or draw plots directly from R data frames. `lp$turbo()`,
+`lp$outliers()`, `lp$heatmap()` and `lp$topo_xy()` need a lunaR version
+later than 1.9.0 (see [above](#per-channel-and-epoch-plots)):
 
 | Old helper | Current approach |
 | --- | --- |
-| <span id="lheatmap"></span>`lheatmap()` | `lp$spec()` for epoch/frequency spectra, or R `image()` for other matrices |
+| <span id="lturbo"></span>`lturbo()` | `lp$turbo()` |
+| <span id="lheatmap"></span>`lheatmap()` | `lp$heatmap()`; for epoch/frequency spectra, `lp$spec()` |
 | <span id="ltopoheat"></span>`ltopo.heat()` | `lp$topo_heat()` for channel-value maps |
 | <span id="ltoporb"></span>`ltopo.rb()` | `lp$topo_heat(..., colormap = "bwr")` |
 | <span id="ldefaultxy"></span>`ldefault.xy()` | `lp$default_xy()` |
-| <span id="ltopoxy"></span>`ltopo.xy()` | Make channel-specific plots from the output data frame using base R or ggplot2 |
+| <span id="ltopoxy"></span>`ltopo.xy()` | `lp$topo_xy()`; the `mt` argument is now `title` and `y.symm` is now `ysymm` |
+| <span id="outliers"></span>`outliers()`, `outliers.inc()` | `lp$outliers()`; use `inc =` for the masked form |
 | <span id="ltopoheat2"></span><span id="ltopoconn"></span><span id="ltopodconn"></span><span id="ltopotopo"></span><span id="ldefaultcohxy"></span>Other `ltopo.*` connectivity/panel plots and `ldefault.coh.xy()` | No direct replacement in the new plotting helpers; use the returned data frames with your preferred R plotting tools |

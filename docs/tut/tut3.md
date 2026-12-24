@@ -787,7 +787,7 @@ destrat artifact.db +SIGSTATS -r CH -p 2
 ```
 ```
 ID      CH   H1     H2    H3 
-nsrr01  EEG  78.38  0.35  0.83
+nsrr01  EEG  78.38  0.35  2.65
 ```
 
 To save all per-epoch values to a file `res.txt`:
@@ -837,16 +837,16 @@ luna s.lst 1 sig=EEG -o mask.db < cmd/sixth.txt
  CMD #6: CHEP-MASK
    options: ep-th=3,3,3 epoch=T sig=EEG
   within-channel/between-epoch outlier detection, ep-th = 3,3,3
-   iteration 1: removed 21 channel/epoch pairs this iteration (21 in total)
-   iteration 2: removed 9 channel/epoch pairs this iteration (30 in total)
-   iteration 3: removed 5 channel/epoch pairs this iteration (35 in total)
+   iteration 1: removed 25 channel/epoch pairs this iteration (25 in total)
+   iteration 2: removed 18 channel/epoch pairs this iteration (43 in total)
+   iteration 3: removed 9 channel/epoch pairs this iteration (52 in total)
  ..................................................................
  CMD #7: CHEP
    options: epochs=T sig=EEG
-  masking epochs with >0% masked channels: 35 epochs
+  masking epochs with >0% masked channels: 52 epochs
   CHEP summary:
-   35 of 887 channel/epoch pairs masked (4%)
-   35 of 887 epochs with 1+ masked channel, 35 with all channels masked
+   52 of 887 channel/epoch pairs masked (6%)
+   52 of 887 epochs with 1+ masked channel, 52 with all channels masked
    1 of 1 channels with 1+ masked epoch, 0 with all epochs masked
  ..................................................................
  ... cont'd ...
@@ -854,7 +854,7 @@ luna s.lst 1 sig=EEG -o mask.db < cmd/sixth.txt
 
 That is, the first approach to artifact detection removes 12 epochs;
 the second approach (which itself comprises three iterations) removes
-a total of 35 additional epochs.  We can extract the mask (output by
+a total of 52 additional epochs.  We can extract the mask (output by
 the `DUMP-MASK` command)
 
 ```
